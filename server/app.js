@@ -89,7 +89,12 @@ export function createApp() {
       }),
     );
     app.get("/api/recipes", (req, res) =>
-      res.json({ recipes, categories: recipeCategories, preview: true }),
+      res.json({
+        recipes: recipes.filter((recipe) => ["01", "11", "21", "31", "46"].includes(recipe.id)),
+        categories: recipeCategories,
+        total: recipes.length,
+        preview: true,
+      }),
     );
     app.get("/api/health", (req, res) => res.json({ ok: true, mode: "demo" }));
     app.use("/api", (req, res) =>

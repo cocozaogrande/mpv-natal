@@ -14,12 +14,13 @@ after(() => {
   db.close();
   rmSync(temp, { recursive: true, force: true });
 });
-test("Vercel demo exposes the real recipe catalog and identifies demo mode", async () => {
+test("Vercel demo exposes only the free recipe preview and identifies demo mode", async () => {
   const config = await request(app).get("/api/config").expect(200);
   assert.equal(config.body.demoMode, true);
   assert.equal(config.body.aiConfigured, false);
   const catalog = await request(app).get("/api/recipes").expect(200);
-  assert.equal(catalog.body.recipes.length, 500);
+  assert.equal(catalog.body.recipes.length, 5);
+  assert.equal(catalog.body.total, 500);
   assert.equal(catalog.body.preview, true);
   await request(app).post("/api/chef").send({ question: "teste" }).expect(503);
 });
