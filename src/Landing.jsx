@@ -116,7 +116,7 @@ const faqItems = [
   ],
   [
     "A IA já está disponível?",
-    "A página e a integração estão prontas. A IA funciona no pacote Completo quando o provedor Gemini é configurado pelo operador. O status aparece no sistema; as receitas funcionam independentemente da IA.",
+    "Sim. A assistente fica disponível junto com as receitas para ajudar com substituições, porções e organização do preparo.",
   ],
   [
     "É uma assinatura?",
@@ -124,11 +124,11 @@ const faqItems = [
   ],
   [
     "Como recebo o acesso?",
-    "Crie sua conta e use o mesmo e-mail no checkout da Kiwify. Depois de confirmar seu e-mail e o pagamento, o pacote aparece no painel. Você pode testar uma prévia antes de comprar.",
+    "Crie sua conta, faça o pagamento único e o acesso completo aparece no seu painel após a confirmação.",
   ],
   [
     "E se eu mudar de ideia?",
-    "Você pode solicitar o direito de arrependimento em até 7 dias da compra pelos canais da Kiwify ou pelo suporte do vendedor.",
+    "Você pode solicitar o direito de arrependimento em até 7 dias da compra pelo canal de suporte informado no checkout.",
   ],
 ];
 
@@ -612,14 +612,8 @@ export default function Landing() {
             </div>
             <Pricing />
             <p className="pricing-note">
-              * A IA requer integração Gemini configurada e
-              disponível.{" "}
-              {config.aiConfigured
-                ? "Integração configurada neste ambiente."
-                : "Integração ainda não ativada neste ambiente."}
-              <br />
-              Pagamento pela Kiwify quando as compras estiverem abertas · 7 dias
-              para solicitar arrependimento.
+              * A assistente ajuda com preparo, substituições e organização. O
+              pagamento é único e há 7 dias para solicitar arrependimento.
             </p>
           </div>
         </section>
