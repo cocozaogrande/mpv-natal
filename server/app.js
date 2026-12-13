@@ -58,7 +58,8 @@ export async function bootstrap() {
 export function createApp() {
   const app = express();
   app.disable("x-powered-by");
-  if (process.env.TRUST_PROXY)
+  if (process.env.VERCEL) app.set("trust proxy", 1);
+  else if (process.env.TRUST_PROXY)
     app.set("trust proxy", Number(process.env.TRUST_PROXY));
   app.use(
     helmet({
