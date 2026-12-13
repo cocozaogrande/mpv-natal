@@ -84,12 +84,11 @@ export default function Dashboard() {
   const [search, setSearch] = useState(""),
     [category, setCategory] = useState("Todas");
   useEffect(() => {
-    Promise.all([api("/recipes"), api("/recipe-state"), api("/me")])
-      .then(([r, s, m]) => {
+    Promise.all([api("/recipes"), api("/recipe-state")])
+      .then(([r, s]) => {
         setCatalog(r);
         setSaved(s.saved);
         setChecked(s.checked);
-        setUser(m.user);
       })
       .catch((e) => setError(e.message));
   }, []);
