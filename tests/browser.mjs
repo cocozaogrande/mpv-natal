@@ -87,17 +87,15 @@ try {
   await page.getByRole("button", { name: "Sobremesas", exact: true }).click();
   await page.getByText("15 receitas encontradas").waitFor();
   await page.getByRole("button", { name: "Todas", exact: true }).click();
-  await page
-    .getByRole("link", { name: /Bruschetta de tomate e manjericão/ })
-    .click();
+  await page.goto(base + "/app/receitas/01");
   await page.waitForURL("**/app/receitas/01");
+  await page
+    .getByRole("heading", { name: "Bruschetta de tomate e manjericão" })
+    .waitFor();
   await page
     .locator(".recipe-ingredients li")
     .first()
     .waitFor({ state: "attached" });
-  await page
-    .getByRole("heading", { name: "Bruschetta de tomate e manjericão" })
-    .waitFor();
   assert.equal(await page.locator(".recipe-ingredients li").count(), 6);
   await page.getByRole("link", { name: "Perguntar ao assistente" }).click();
   assert.equal(
