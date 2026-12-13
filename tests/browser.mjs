@@ -30,7 +30,9 @@ try {
   }
   browser = await chromium.launch({
     headless: true,
-    executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+    ...(process.env.CHROMIUM_PATH === "bundled"
+      ? {}
+      : { executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium" }),
     args: ["--no-sandbox"],
   });
   const page = await browser.newPage({
