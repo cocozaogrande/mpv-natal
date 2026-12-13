@@ -23,16 +23,17 @@ import { Logo, Button, useApp } from "./main";
 
 export function Pricing({ onBuy }) {
   const { config } = useApp();
+  const plan = config.plans.find((item) => item.id === "completo") || config.plans[0];
+  if (!plan) return null;
   return (
     <div className="pricing-grid">
-      {config.plans.map((plan, index) => (
         <article
-          className={"price-card " + (index ? "featured" : "")}
+          className="price-card featured"
           key={plan.id}
         >
-          {index > 0 && <span className="recommended">RECEITAS + IA</span>}
+          <span className="recommended">ACESSO TOTAL</span>
           <span className="small-icon">
-            {index ? <Sparkles /> : <BookOpen />}
+            <Sparkles />
           </span>
           <h3>{plan.name}</h3>
           <p>{plan.description}</p>
@@ -54,23 +55,22 @@ export function Pricing({ onBuy }) {
           {onBuy ? (
             <Button
               onClick={() => onBuy(plan.id)}
-              className={index ? "" : "secondary"}
+              className=""
             >
-              {plan.available ? "Escolher " + plan.name : "Ver disponibilidade"}
+              {plan.available ? "Liberar receitas + IA" : "Ver disponibilidade"}
               <ArrowUpRight size={18} />
             </Button>
           ) : (
             <Button
               to={"/cadastro?plano=" + plan.id}
-              className={index ? "" : "secondary"}
+              className=""
             >
-              Quero o {plan.name}
+              Quero acesso total
               <ArrowUpRight size={18} />
             </Button>
           )}
           <small>12 meses de acesso · sem mensalidade</small>
         </article>
-      ))}
     </div>
   );
 }
@@ -175,8 +175,10 @@ export default function Landing() {
         <Logo />
         <nav aria-label="Navegação principal">
           <a href="#como-funciona">Como funciona</a>
-          <a href="#por-dentro">As receitas</a>
-          <a href="#planos">Pacotes</a>
+          <a href="#para-quem-e">Para quem é</a>
+          <a href="#incluso">O que está incluso</a>
+          <a href="#oferta">Oferta</a>
+          <a href="#duvidas">FAQ</a>
         </nav>
         <div className="nav-actions">
           <Link className="login-link" to={user ? "/app" : "/login"}>
@@ -199,8 +201,10 @@ export default function Landing() {
         <nav className="mobile-menu" aria-label="Navegação móvel">
           {[
             ["#como-funciona", "Como funciona"],
-            ["#por-dentro", "As receitas"],
-            ["#planos", "Pacotes"],
+            ["#para-quem-e", "Para quem é"],
+            ["#incluso", "O que está incluso"],
+            ["#oferta", "Oferta"],
+            ["#duvidas", "FAQ"],
           ].map(([href, title]) => (
             <a href={href} key={href} onClick={() => setMenu(false)}>
               {title}
@@ -240,7 +244,7 @@ export default function Landing() {
               <Button to={user ? "/app/receitas" : "/cadastro"}>
                 Quero planejar minha ceia <ArrowUpRight size={19} />
               </Button>
-              <a className="text-link" href="#por-dentro">
+              <a className="text-link" href="#incluso">
                 Ver o que vem dentro <ArrowDown size={16} />
               </a>
             </div>
@@ -317,7 +321,7 @@ export default function Landing() {
             </div>
           </div>
         </section>
-        <div className="ticker">
+        <div className="ticker landing-extra">
           <div className="ticker-track">
             {[0, 1].map((i) => (
               <div key={i} aria-hidden={i === 1}>
@@ -336,10 +340,36 @@ export default function Landing() {
             ))}
           </div>
         </div>
-        <section className="section shell" id="beneficios">
+        <section className="section shell audience-section" id="para-quem-e">
           <div className="section-heading reveal">
             <div>
-              <p className="eyebrow">TUDO PARA TIRAR A CEIA DO PAPEL</p>
+              <p className="eyebrow">PARA QUEM É</p>
+              <h2>
+                Natal leve para quem quer
+                <br />
+                <em>estar presente.</em>
+              </h2>
+            </div>
+            <p>Para quem recebe a família, cozinha pela primeira vez ou só quer trocar a correria por uma ceia gostosa e organizada.</p>
+          </div>
+          <div className="benefit-grid audience-grid">
+            {[
+              [ChefHat, "Quem vai receber", "Monte uma ceia completa sem esquecer o que precisa comprar."],
+              [Heart, "Quem quer agradar", "Encontre opções clássicas, vegetarianas e doces para todos os gostos."],
+              [Sparkles, "Quem quer ajuda", "Tenha uma IA para adaptar porções, ingredientes e ordem de preparo."],
+            ].map(([Icon, title, body]) => (
+              <article className="benefit-card reveal" key={title}>
+                <span className="small-icon"><Icon /></span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="section shell" id="incluso">
+          <div className="section-heading reveal">
+            <div>
+              <p className="eyebrow">O QUE ESTÁ INCLUSO</p>
               <h2>
                 Menos indecisão.
                 <br />
@@ -433,7 +463,7 @@ export default function Landing() {
             </div>
           </div>
         </section>
-        <section className="section shell" id="por-dentro">
+        <section className="section shell landing-extra" id="por-dentro">
           <div className="section-heading reveal">
             <div>
               <p className="eyebrow">
@@ -457,6 +487,17 @@ export default function Landing() {
                   className={`showcase-photo showcase-${n}`}
                   role="img"
                   aria-label={`Foto ilustrativa de ${category.toLowerCase()}`}
+                  style={{
+                    backgroundImage: `url(/assets/recipes/category-${
+                      category === "Entradas"
+                        ? "00"
+                        : category === "Principais"
+                          ? "01"
+                          : category === "Acompanhamentos"
+                            ? "02"
+                            : "03"
+                    }.webp)`,
+                  }}
                 />
                 <small>{category.toUpperCase()}</small>
                 <h3>{title}</h3>
@@ -472,7 +513,7 @@ export default function Landing() {
             <span>5 bebidas</span>
           </div>
         </section>
-        <section className="section shell sample-recipe-section">
+        <section className="section shell sample-recipe-section landing-extra">
           <div className="section-heading reveal">
             <div>
               <p className="eyebrow">VEJA COMO É POR DENTRO</p>
@@ -518,7 +559,7 @@ export default function Landing() {
             </div>
           </div>
         </section>
-        <section className="context-section">
+        <section className="context-section landing-extra">
           <div className="shell context-grid">
             <div className="reveal">
               <p className="eyebrow light">SUA COZINHA. SEU RITMO.</p>
@@ -553,25 +594,25 @@ export default function Landing() {
             </div>
           </div>
         </section>
-        <section className="section pricing-section" id="planos">
+        <section className="section pricing-section" id="oferta">
           <div className="shell">
             <div className="center-heading reveal">
               <p className="eyebrow">
                 UMA CEIA BEM PLANEJADA COMEÇA COM UMA BOA ESCOLHA
               </p>
               <h2>
-                Escolha como quer
+                Um pagamento. Tudo liberado.
                 <br />
-                <em>cozinhar este Natal.</em>
+                <em>mais tranquilidade na cozinha.</em>
               </h2>
               <p>
-                Explore cinco receitas gratuitamente. Libere as 50 quando
-                estiver pronto.
+                Pague uma vez e tenha as 50 receitas, a lista de compras e a IA
+                de cozinha no mesmo acesso.
               </p>
             </div>
             <Pricing />
             <p className="pricing-note">
-              * A IA do Completo requer integração Gemini configurada e
+              * A IA requer integração Gemini configurada e
               disponível.{" "}
               {config.aiConfigured
                 ? "Integração configurada neste ambiente."
@@ -624,7 +665,7 @@ export default function Landing() {
             ))}
           </div>
         </section>
-        <section className="final-cta shell">
+        <section className="final-cta shell landing-extra">
           <div>
             <p className="eyebrow light">
               A MESA FICA MAIS BONITA QUANDO A GENTE SE REÚNE
@@ -665,8 +706,10 @@ export default function Landing() {
         <div>
           <strong>Explore</strong>
           <a href="#como-funciona">Como funciona</a>
-          <a href="#por-dentro">As receitas</a>
-          <a href="#planos">Pacotes</a>
+          <a href="#para-quem-e">Para quem é</a>
+          <a href="#incluso">O que está incluso</a>
+          <a href="#oferta">Oferta</a>
+          <a href="#duvidas">FAQ</a>
         </div>
         <div>
           <strong>Transparência</strong>

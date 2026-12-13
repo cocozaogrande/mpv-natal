@@ -1,7 +1,7 @@
 const demoUser = {
   id: "demo",
   name: "Cozinha Demo",
-  email: "demo@ceia.local",
+  email: "teste@ceia.local",
   role: "user",
   plan: "completo",
   emailVerified: true,
