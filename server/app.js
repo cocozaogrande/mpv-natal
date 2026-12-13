@@ -71,7 +71,7 @@ export function createApp() {
             name: "Cozinha Demo",
             email: "teste@ceia.local",
             role: "user",
-            plan: "completo",
+            plan: "free",
             emailVerified: true,
           },
         });
