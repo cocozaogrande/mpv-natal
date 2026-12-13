@@ -213,11 +213,11 @@ function Auth({ mode }) {
       <div className="auth-aside">
         <Logo light />
         <div>
-          <p className="eyebrow light">A SUA IDEIA MERECE APARECER</p>
+          <p className="eyebrow light">O NATAL COMEÇA AQUI</p>
           <h2>
-            Pequenos negócios.
+            Receitas para reunir.
             <br />
-            Grandes <em>possibilidades.</em>
+            Memórias para <em>guardar.</em>
           </h2>
           <p>
             Sua ceia de Natal começa com uma receita e um pouco de carinho. O
@@ -332,7 +332,7 @@ function Auth({ mode }) {
                   {error}
                 </div>
               )}
-              <Button disabled={busy}>
+              <Button disabled={busy || config.demoMode}>
                 {busy ? <LoaderCircle className="spin" size={18} /> : null}
                 {verify
                   ? "Confirmar meu e-mail"
@@ -353,15 +353,15 @@ function Auth({ mode }) {
               )}
             </form>
           )}
-          <p className="auth-switch">
+          {!config.demoMode && <p className="auth-switch">
               {signup ? "Já tem uma conta?" : "Ainda não tem conta?"}{" "}
               <Link to={signup ? "/login" : "/cadastro"}>
                 {signup ? "Entrar" : "Criar conta grátis"}
               </Link>
-          </p>
-          <div className="trust-line">
+          </p>}
+          {!config.demoMode && <div className="trust-line">
             <Check size={14} /> Sem cartão para experimentar
-          </div>
+          </div>}
         </div>
         <small className="auth-footer">Ceia · Feito para quem empreende.</small>
       </div>
