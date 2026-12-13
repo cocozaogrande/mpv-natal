@@ -250,26 +250,9 @@ function Auth({ mode }) {
                     ? "Uma senha nova."
                     : "Bom ter você de volta."}
           </h1>
-          {demoPreview && (
-            <Button
-              className="secondary"
-              onClick={() =>
-                enterDemo(
-                  ["essencial", "completo"].includes(
-                    new URLSearchParams(window.location.search).get("plano"),
-                  )
-                    ? "/app/pacotes?plano=" +
-                        new URLSearchParams(window.location.search).get("plano")
-                    : "/app",
-                )
-              }
-            >
-              Entrar na demonstração completa
-            </Button>
-          )}
           <p>
-            {demoPreview
-              ? "Esta é uma prévia para explorar o sistema. Suas receitas favoritas e sua lista de compras ficam salvas neste navegador. O cadastro real será liberado quando o banco de dados estiver conectado."
+            {config.demoMode
+              ? "O acesso à conta e a compra serão liberados quando a integração de pagamentos e banco de dados estiver pronta."
               : verify
                 ? "Entre na conta em que você solicitou o link e confirme seu e-mail para receber seus pacotes com segurança."
                 : signup
