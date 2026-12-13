@@ -1,3 +1,5 @@
+.landing-extra { display: none !important; }
+
 @font-face {
   font-family: "Manrope";
   font-style: normal;

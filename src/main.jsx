@@ -58,10 +58,7 @@ function App() {
     [fatal, setFatal] = useState(""),
     [toast, setToast] = useState("");
   useEffect(() => {
-    const productionPreview =
-      import.meta.env.PROD && window.location.hostname.endsWith(".vercel.app");
-    const demo =
-      localStorage.getItem("ceia-demo-session") === "1" || productionPreview;
+    const demo = localStorage.getItem("ceia-demo-session") === "1";
     const demoName = localStorage.getItem("ceia-demo-name") || "Cozinha Demo";
     Promise.all([
       demo
@@ -71,7 +68,7 @@ function App() {
               name: demoName,
               email: "demo@ceia.local",
               role: "user",
-              plan: productionPreview ? "free" : "completo",
+              plan: "completo",
               emailVerified: true,
             },
           })
@@ -165,10 +162,7 @@ function App() {
         <Route
           path="/app/*"
           element={
-            user ||
-            config.demoMode ||
-            (import.meta.env.PROD &&
-              window.location.hostname.endsWith(".vercel.app")) ? (
+            user ? (
               <Dashboard />
             ) : (
               <Navigate to="/login" replace />
@@ -214,9 +208,7 @@ function Auth({ mode }) {
     reset = mode === "redefinir",
     verify = mode === "verificar";
   const demoPreview =
-    config.demoMode ||
-    window.location.hostname === "mpv-natal.vercel.app" ||
-    (import.meta.env.PROD && window.location.hostname.endsWith(".vercel.app"));
+            config.demoMode;
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -347,7 +339,7 @@ function Auth({ mode }) {
                       ? "Use pelo menos 12 caracteres para proteger sua conta."
                       : "Entre para continuar de onde parou."}
           </p>
-          {demoPreview ? null : success ? (
+          {success ? (
             <div className="notice success" role="status">
               {success}
               <Link to="/login">Ir para o login →</Link>
@@ -437,14 +429,12 @@ function Auth({ mode }) {
               )}
             </form>
           )}
-          {!demoPreview && (
-            <p className="auth-switch">
+          <p className="auth-switch">
               {signup ? "Já tem uma conta?" : "Ainda não tem conta?"}{" "}
               <Link to={signup ? "/login" : "/cadastro"}>
                 {signup ? "Entrar" : "Criar conta grátis"}
               </Link>
-            </p>
-          )}
+          </p>
           <div className="trust-line">
             <Check size={14} /> Sem cartão para experimentar
           </div>

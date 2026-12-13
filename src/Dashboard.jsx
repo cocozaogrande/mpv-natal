@@ -435,22 +435,28 @@ export default function Dashboard() {
                     </div>
                   </div>
                   <div className="purchase-options">
-                    {config.plans.slice(0, 2).map((plan, index) => (
+                    {[
+                      { title: "Pix", label: "PAGAMENTO INSTANTÂNEO", icon: BookOpen },
+                      { title: "Cartão", label: "CRÉDITO À VISTA", icon: Sparkles },
+                    ].map((option, index) => {
+                      const plan = config.plans.find((item) => item.id === "completo") || config.plans[0];
+                      const Icon = option.icon;
+                      return (
                       <article
                         className={`purchase-card ${index ? "purchase-featured" : ""}`}
                         key={plan.id}
                       >
                         <span className="purchase-icon">
-                          {index ? <Sparkles /> : <BookOpen />}
+                          <Icon />
                         </span>
                         {index === 1 && (
-                          <span className="purchase-badge">RECEITAS + IA</span>
+                          <span className="purchase-badge">ACESSO TOTAL</span>
                         )}
                         <p className="eyebrow">
-                          {index ? "CEIA COMPLETA" : "PARA COMEÇAR"}
+                          {option.label}
                         </p>
-                        <h3>{plan.name}</h3>
-                        <p>{plan.description}</p>
+                        <h3>{option.title}</h3>
+                        <p>50 receitas + assistente de IA no mesmo acesso.</p>
                         <div className="purchase-price">
                           <span>R$</span> {plan.price}
                           <small>,00 · pagamento único</small>
@@ -474,7 +480,7 @@ export default function Dashboard() {
                             </>
                           ) : (
                             <>
-                              Escolher {plan.name}
+                              Liberar acesso total
                               <ArrowUpRight size={17} />
                             </>
                           )}
@@ -487,7 +493,8 @@ export default function Dashboard() {
                               : "Aguardando configuração"}
                         </small>
                       </article>
-                    ))}
+                      );
+                    })}
                   </div>
                   <div className="section-subhead">
                     <h2>Qual é o próximo passo?</h2>

@@ -62,6 +62,21 @@ export function createApp() {
   if (process.env.VERCEL) {
     app.get("/api/csrf", (req, res) => res.json({ token: "demo-disabled" }));
     app.get("/api/me", (req, res) => res.json({ user: null }));
+    app.post("/api/auth/login", (req, res) => {
+      const { email: loginEmail, password: loginPassword } = req.body || {};
+      if (loginEmail === "teste@ceia.local" && loginPassword === "teste12345678")
+        return res.json({
+          user: {
+            id: "demo",
+            name: "Cozinha Demo",
+            email: "teste@ceia.local",
+            role: "user",
+            plan: "completo",
+            emailVerified: true,
+          },
+        });
+      return res.status(401).json({ error: "E-mail ou senha incorretos." });
+    });
     app.get("/api/config", (req, res) =>
       res.json({
         plans,
