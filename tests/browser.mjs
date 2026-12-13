@@ -130,6 +130,16 @@ try {
     true,
   );
   await page.screenshot({ path: "work/assistant-desktop.png", fullPage: true });
+  await page.goto(base + "/app/admin");
+  await page
+    .getByRole("button", { name: "Testar conexão com Gemini" })
+    .waitFor();
+  assert.equal(
+    await page
+      .getByRole("button", { name: "Testar conexão com Gemini" })
+      .isDisabled(),
+    true,
+  );
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto(base + "/app/receitas");
   assert.ok(

@@ -885,7 +885,7 @@ function ChefAssistant({ recipes, config, user }) {
               <strong>Assistente de cozinha</strong>
               <small>
                 {enabled
-                  ? "IA Gemini disponível · até 20 perguntas por dia"
+                  ? "Integração Gemini configurada · até 20 perguntas por dia"
                   : "IA aguardando configuração ou acesso ao pacote Completo"}
               </small>
             </div>
@@ -1186,6 +1186,8 @@ function Admin() {
     [users, setUsers] = useState([]),
     [stats, setStats] = useState(null),
     [busy, setBusy] = useState(false),
+    [checkingAI, setCheckingAI] = useState(false),
+    [aiCheck, setAiCheck] = useState(""),
     [err, setErr] = useState("");
   async function load() {
     const [s, u] = await Promise.all([
@@ -1276,6 +1278,41 @@ function Admin() {
             Sugestão inicial: gemini-2.5-flash-lite. Confirme a disponibilidade
             na sua conta Google.
           </small>
+          <Button
+            type="button"
+            className="secondary"
+            disabled={!settings.hasGeminiKey || checkingAI}
+            onClick={async () => {
+              setCheckingAI(true);
+              setAiCheck("");
+              try {
+                const result = await api("/chef", {
+                  method: "POST",
+                  body: {
+                    question:
+                      "Qual é a temperatura interna segura para aves assadas?",
+                  },
+                });
+                setAiCheck("Conexão confirmada: " + result.answer);
+              } catch (e) {
+                setAiCheck("A conexão não respondeu: " + e.message);
+              } finally {
+                setCheckingAI(false);
+              }
+            }}
+          >
+            {checkingAI ? (
+              <LoaderCircle className="spin" size={17} />
+            ) : (
+              <Sparkles size={17} />
+            )}{" "}
+            Testar conexão com Gemini
+          </Button>
+          {aiCheck && (
+            <div className="notice" role="status">
+              {aiCheck}
+            </div>
+          )}
         </section>
         <section className="panel">
           <span className="small-icon">

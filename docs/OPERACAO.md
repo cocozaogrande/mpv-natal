@@ -21,7 +21,7 @@ O webhook é idempotente. Configure o proxy para não registrar a query string c
 
 ## Gemini
 
-Em Administração, defina a chave e o modelo Gemini. A chave fica criptografada no servidor e não é devolvida ao navegador. O padrão é `gemini-2.5-flash-lite`. O assistente responde perguntas de até 800 caracteres. A requisição inclui até seis mensagens recentes, os nomes das receitas disponíveis e, opcionalmente, a receita escolhida como contexto. A conversa fica na sessão do navegador até ser limpa. Até 20 respostas bem-sucedidas por conta Completo a cada dia UTC. Falhas devolvem erro claro e restituem a cota. Configure orçamento e limites no Google para controlar o custo. Sem chave, a página de IA explica o estado e mantém as receitas disponíveis.
+Em Administração, defina a chave e o modelo Gemini e use **Testar conexão com Gemini** para confirmar uma resposta real antes de abrir vendas do Completo. A chave fica criptografada no servidor e não é devolvida ao navegador. O padrão é `gemini-2.5-flash-lite`. O assistente responde perguntas de até 800 caracteres. A requisição inclui até seis mensagens recentes, os nomes das receitas disponíveis e, opcionalmente, a receita escolhida como contexto. A conversa fica na sessão do navegador até ser limpa. Até 20 respostas bem-sucedidas por conta Completo a cada dia UTC. Falhas devolvem erro claro e restituem a cota. Configure orçamento e limites no Google para controlar o custo. Sem chave, a página de IA explica o estado e mantém as receitas disponíveis.
 
 ## Limites da prévia
 
