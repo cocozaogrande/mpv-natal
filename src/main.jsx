@@ -34,7 +34,7 @@ export function Logo({ light = false }) {
         <ChefHat size={22} />
       </span>
       <span>
-        ceia<span className="logo-sub">DE NATAL</span>
+        ceia<span className="logo-sub">DE MEMÓRIAS</span>
       </span>
       <span className="brand-dot">✦</span>
     </Link>
