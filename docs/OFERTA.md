@@ -1,37 +1,29 @@
-# Oferta definida e pesquisa
+# Oferta: Ceia de Natal
 
-Pesquisa realizada em 12–13/12/2026. Público prioritário: pequenos lojistas de presentes, acessórios, cosméticos, vestuário e decoração, que já têm produto, estoque e canal de venda. Não inclui vídeos de Papai Noel nem cardápios de confeitaria.
+**Promessa concreta:** escolher e preparar uma ceia com menos improviso. O produto reúne 50 receitas com ingredientes medidos, rendimentos, tempos e etapas. Favoritos e lista de compras ajudam a planejar. O pacote Completo acrescenta um assistente de cozinha para dúvidas e adaptações, quando a chave Gemini do operador está ativa.
 
-## Evidências consultadas
+## Conteúdo entregue
 
-1. [CNDL/SPC Brasil: Instagram influencia as compras, mas sites e aplicativos concentram transações](https://cndl.org.br/varejosa/instagram-influencia-as-compras-de-natal-mas-aplicativos-e-sites-concentram-as-transacoes/). Instagram citado por 28% como influência; aplicativos 69% e sites 58% entre canais utilizados para compras online. São métricas diferentes, com respostas múltiplas; não representam participação no faturamento. Sustenta uma ferramenta de divulgação, não uma promessa de que o WhatsApp será o principal checkout.
-2. [CNDL/SPC: Natal 2026, previsão de R$ 82,9 bilhões](https://cndl.org.br/varejosa/natal-de-2026-deve-movimentar-r-829-bilhoes-no-comercio-brasileiro-estimam-cndl-spc-brasil/). Roupas e acessórios: 60% das intenções; cosméticos/perfumes: 15%. Intenção de compra de presentes não mede demanda pelo nosso software.
-3. [Etsy: Christmas Small Business Bundle](https://www.etsy.com/market/christmas_small_business_bundle). Ofertas observadas: templates para Instagram a R$ 81,99; kit para pequenos negócios de beleza a R$ 28,59; kit digital natalino a R$ 20,04. Preços de listagem sujeitos a alteração, conversão cambial e promoções. Avaliações exibidas podem ser do vendedor, não necessariamente da oferta. Não é prova de receita, volume ou aceitação brasileira.
-4. [Etsy: Christmas Planner](https://www.etsy.com/market/christmas_planner). Planners digitais/app listados entre aproximadamente R$ 63 e R$ 125 nos resultados observados. Há oferta existente, mas disposição a pagar no Brasil ainda precisaria ser validada.
+| Categoria | Quantidade |
+| --- | ---: |
+| Entradas | 10 |
+| Pratos principais | 10 |
+| Acompanhamentos | 10 |
+| Sobremesas | 15 |
+| Bebidas sem álcool | 5 |
 
-## Alternativas consideradas
-
-| Oferta                                                   | Benefício                                               | Limite para este prazo                                                    | Decisão                |
-| -------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------- | ---------------------- |
-| Planner de presentes e orçamento                         | Organização familiar imediata                           | Substitutos gratuitos e menor diferenciação com IA                        | Não priorizado         |
-| Organizador de amigo secreto                             | Tarefa sazonal clara                                    | Alternativas grátis; convites e entrega de e-mails adicionam dependências | Não priorizado         |
-| Kit de artes estáticas                                   | Simples, entrega imediata                               | Concorrência abundante, personalização limitada                           | Incorporado ao produto |
-| Estúdio de campanha com arte, texto, calendário e margem | Entrega tangível ligada ao negócio; pode começar sem IA | Demanda e custo de aquisição ainda não validados                          | Escolhido              |
-
-Essa comparação é julgamento de produto com base nas evidências acima; não é ranking comprovado de vendas nem pesquisa exaustiva de todas as ofertas do mercado.
+O catálogo cobre ceia clássica, opções vegetarianas e preparos simples. Tempos e rendimentos são estimativas editoriais; as receitas não foram testadas em uma cozinha de produção. Oriente o comprador a conferir ingredientes, rótulos e temperatura segura das carnes.
 
 ## Pacotes
 
-- **Amostra grátis:** 3 modelos quadrados, textos por modelo e calculadora. Sem cartão.
-- **Essencial — R$ 27:** 12 combinações quadradas, textos em 3 tons, calendário, calculadora e campanhas salvas por 12 meses.
-- **Completo — R$ 47:** 36 variações (12 combinações × 3 formatos), recursos do Essencial e até 20 adaptações com Gemini por dia quando integrado.
+| Pacote | Entrega | Preço sugerido |
+| --- | --- | ---: |
+| Prévia | 5 receitas, favoritos, lista de compras | Grátis |
+| Essencial | 50 receitas, favoritos, lista de compras, 12 meses | R$ 27 único |
+| Completo | Essencial + até 20 perguntas por dia ao Gemini, 12 meses | R$ 47 único |
 
-Diferença concreta: a foto do produto é inserida no próprio navegador; o usuário exporta o PNG, copia o texto e conhece a margem de contribuição antes de divulgar. A IA tem uma tarefa curta e limitada: adaptar título, legenda, WhatsApp e CTA. Não gera imagem, vídeo, preços ou garantias.
+Os preços são os valores exibidos no produto. A compra real depende dos links Kiwify do operador e deve ser conferida lá antes de aceitar clientes. IA real depende de chave, cotas e disponibilidade do provedor; o sistema mostra quando ela não está ativa. Nenhum depoimento, escassez ou resultado foi inventado na copy.
 
-## Validação comercial proposta
+## Mensagem de conversão
 
-Os preços estão predefinidos para teste. Testar mensagem específica por nicho, por exemplo: “Sua campanha de Natal pronta com a foto do seu produto”. Oferecer a amostra antes de comprar. Medir visitantes, cadastros, exportações, conversão em compra, solicitações de suporte e reembolsos; nenhuma medição de anúncios está instalada sem necessidade. Calcular margem real com taxas da Kiwify, impostos, suporte e custo de aquisição antes de comprar tráfego. Sem falsa urgência, depoimentos inventados ou contadores de vendas.
-
-## Direção visual
-
-Referência estrutural: repositório Petorna consultado em modo leitura. A marca, textos, cores e imagens são originais deste projeto. Duas imagens PNG foram criadas com a ferramenta de geração de imagens disponível na sessão; a ferramenta não expôs um identificador verificável da versão do modelo. Fonte Manrope sob SIL Open Font License, hospedada localmente.
+A landing começa pelo benefício emocional de reunir pessoas, demonstra a entrega concreta, mostra a distribuição das 50 receitas e responde objeções antes do preço. O CTA principal leva à conta gratuita para conhecer cinco receitas. A comunicação não promete resultado financeiro nem afirma que a IA já está ativa sem configuração.

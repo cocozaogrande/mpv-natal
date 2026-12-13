@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
-const temp = mkdtempSync(path.join(tmpdir(), "vitrine-test-"));
+const temp = mkdtempSync(path.join(tmpdir(), "ceia-test-"));
 process.env.DATA_DIR = temp;
 process.env.ADMIN_EMAIL = "admin@test.example";
 process.env.ADMIN_PASSWORD = "Test-admin-password-123!";
@@ -14,7 +14,6 @@ delete process.env.GEMINI_API_KEY;
 delete process.env.SMTP_HOST;
 const { createApp, bootstrap } = await import("../server/app.js");
 const { db, hashToken, encrypt, putSetting } = await import("../server/db.js");
-const { draftCopy } = await import("../server/catalog.js");
 const app = createApp();
 let admin, user, second, csrfAdmin, csrfUser, csrfSecond, userId, secondId;
 async function agent() {
@@ -33,14 +32,14 @@ before(async () => {
   }).expect(200);
   [user, csrfUser] = await agent();
   let r = await mutate(user, csrfUser, "post", "/api/auth/register", {
-    name: "Loja de testes",
+    name: "Cozinha de testes",
     email: "loja@test.example",
     password: "Test-user-password-123!",
   }).expect(201);
   userId = r.body.user.id;
   [second, csrfSecond] = await agent();
   r = await mutate(second, csrfSecond, "post", "/api/auth/register", {
-    name: "Outra loja",
+    name: "Outra pessoa",
     email: "outra@test.example",
     password: "Test-other-password-123!",
   }).expect(201);
@@ -65,16 +64,20 @@ test("credentials are hashed, sessions are HttpOnly and administrator has full a
   assert.match(login.headers["set-cookie"].join(), /SameSite=Lax/);
 });
 test("authentication, roles, CSRF, cross-origin and malformed bodies are enforced", async () => {
-  await request(app).get("/api/campaigns").expect(401);
+  await request(app).get("/api/recipes").expect(401);
   await user.get("/api/admin/settings").expect(403);
-  await user.post("/api/campaigns").send({}).expect(403);
-  await mutate(user, csrfUser, "post", "/api/campaigns", {})
+  await user
+    .put("/api/recipe-state/01")
+    .send({ favorite: true, inMenu: true })
+    .expect(403);
+  await mutate(user, csrfUser, "put", "/api/recipe-state/01", {
+    favorite: true,
+    inMenu: true,
+  })
     .set("Origin", "https://attacker.example")
     .expect(403);
-  await mutate(user, csrfUser, "post", "/api/copy", {
-    store: "a",
-    product: "b",
-    price: -2,
+  await mutate(admin, csrfAdmin, "post", "/api/chef", {
+    question: "oi",
   }).expect(400);
   await request(app)
     .post("/api/auth/login")
@@ -82,26 +85,17 @@ test("authentication, roles, CSRF, cross-origin and malformed bodies are enforce
     .send("{bad")
     .expect(400);
 });
-test("free package is server-enforced and deterministic copy works without Gemini", async () => {
-  const r = await user.get("/api/library");
-  assert.equal(r.body.templates.length, 3);
-  await mutate(user, csrfUser, "post", "/api/campaigns", {
-    name: "a",
-    data: { store: "a", product: "b", price: 10 },
+test("free package sees five recipes and cannot use AI", async () => {
+  const preview = await user.get("/api/recipes").expect(200);
+  assert.equal(preview.body.recipes.length, 5);
+  assert.equal(preview.body.total, 50);
+  assert.deepEqual(
+    preview.body.recipes.map((recipe) => recipe.category),
+    ["Entradas", "Principais", "Acompanhamentos", "Sobremesas", "Bebidas"],
+  );
+  await mutate(user, csrfUser, "post", "/api/chef", {
+    question: "Posso trocar nozes?",
   }).expect(403);
-  await mutate(user, csrfUser, "post", "/api/copy", {
-    store: "a",
-    product: "b",
-    price: 10,
-    useAI: true,
-  }).expect(403);
-  const copy = await mutate(user, csrfUser, "post", "/api/copy", {
-    store: "Loja",
-    product: "Presente",
-    price: 29.9,
-  });
-  assert.equal(copy.body.source, "modelo");
-  assert.match(copy.body.copy.caption, /29,90/);
 });
 test("purchase access requires verified email; webhook authenticates, deduplicates and handles refunds", async () => {
   putSetting("webhook_secret", encrypt("private-webhook-token-with-32-chars"));
@@ -145,54 +139,34 @@ test("purchase access requires verified email; webhook authenticates, deduplicat
     .post("/api/webhooks/kiwify?token=private-webhook-token-with-32-chars")
     .send({ ...body, Customer: { email: "outra@test.example" } })
     .expect(409);
+  putSetting("checkout_completo", "https://pay.kiwify.com.br/exemplo");
+  assert.equal(
+    (await user.get("/api/config")).body.plans.find(
+      (plan) => plan.id === "completo",
+    ).available,
+    false,
+  );
+  await mutate(user, csrfUser, "post", "/api/checkout", {
+    plan: "completo",
+  }).expect(503);
+  putSetting("checkout_completo", "");
 });
-test("manual grants unlock base/pro separately, campaigns are tenant-isolated", async () => {
+test("manual grants unlock recipes and AI according to package", async () => {
   await mutate(admin, csrfAdmin, "post", "/api/admin/grant", {
     email: "loja@test.example",
     plan: "essencial",
   }).expect(200);
-  assert.equal((await user.get("/api/library")).body.templates.length, 12);
-  await mutate(user, csrfUser, "post", "/api/campaigns", {
-    name: "Promoção",
-    data: {
-      store: "Loja",
-      product: "Kit",
-      price: 39,
-      templateId: "verde-presente-story",
-    },
+  assert.equal((await user.get("/api/recipes")).body.recipes.length, 50);
+  await mutate(user, csrfUser, "post", "/api/chef", {
+    question: "Posso preparar antes?",
   }).expect(403);
-  const created = await mutate(user, csrfUser, "post", "/api/campaigns", {
-    name: "Promoção",
-    data: {
-      store: "Loja",
-      product: "Kit",
-      price: 39,
-      templateId: "verde-presente-quadrado",
-    },
-  }).expect(201);
-  const id = created.body.id;
-  assert.equal((await second.get("/api/campaigns")).body.campaigns.length, 0);
-  await mutate(second, csrfSecond, "delete", "/api/campaigns/" + id, {}).expect(
-    404,
-  );
-  assert.equal((await user.get("/api/campaigns")).body.campaigns.length, 1);
-  await mutate(user, csrfUser, "put", "/api/checklist/12", {
-    done: true,
-  }).expect(200);
-  assert.deepEqual((await second.get("/api/library")).body.completed, []);
   await mutate(admin, csrfAdmin, "post", "/api/admin/grant", {
     email: "loja@test.example",
     plan: "completo",
   }).expect(200);
-  assert.equal((await user.get("/api/library")).body.templates.length, 36);
-  const r = await mutate(user, csrfUser, "post", "/api/copy", {
-    store: "Loja",
-    product: "Kit",
-    price: 39,
-    useAI: true,
-  }).expect(200);
-  assert.equal(r.body.source, "modelo");
-  assert.match(r.body.notice, /não foi ativada/);
+  await mutate(user, csrfUser, "post", "/api/chef", {
+    question: "Posso preparar antes?",
+  }).expect(503);
 });
 test("settings secrets never return to clients and checkout validates host and seller details", async () => {
   const base = {
@@ -231,17 +205,14 @@ test("settings secrets never return to clients and checkout validates host and s
     plan: "essencial",
   }).expect(403);
 });
-test("Gemini failure returns a useful fallback and refunds usage reservation", async () => {
+test("Gemini failure returns clear error and refunds usage reservation", async () => {
   const old = global.fetch;
   global.fetch = async () => ({ ok: false });
   try {
-    const r = await mutate(user, csrfUser, "post", "/api/copy", {
-      store: "Loja",
-      product: "Kit",
-      price: 39,
-      useAI: true,
-    }).expect(200);
-    assert.equal(r.body.source, "modelo");
+    const response = await mutate(user, csrfUser, "post", "/api/chef", {
+      question: "Posso preparar antes?",
+    }).expect(503);
+    assert.match(response.body.error, /não respondeu/);
     assert.equal(
       db.prepare("SELECT count FROM usage WHERE user_id=?").get(userId).count,
       0,
@@ -255,13 +226,138 @@ test("Gemini quota is enforced server-side", async () => {
   db.prepare(
     "INSERT INTO usage VALUES(?,?,20) ON CONFLICT(user_id,day) DO UPDATE SET count=20",
   ).run(userId, day);
-  await mutate(user, csrfUser, "post", "/api/copy", {
-    store: "Loja",
-    product: "Kit",
-    price: 39,
-    useAI: true,
+  await mutate(user, csrfUser, "post", "/api/chef", {
+    question: "Posso preparar antes?",
   }).expect(429);
 });
+test("recipe catalog has 50 complete recipes and a gated free preview", async () => {
+  const full = await admin.get("/api/recipes").expect(200);
+  assert.equal(full.body.recipes.length, 50);
+  assert.deepEqual(
+    Object.fromEntries(
+      full.body.categories
+        .slice(1)
+        .map((category) => [
+          category,
+          full.body.recipes.filter((recipe) => recipe.category === category)
+            .length,
+        ]),
+    ),
+    {
+      Entradas: 10,
+      Principais: 10,
+      Acompanhamentos: 10,
+      Sobremesas: 15,
+      Bebidas: 5,
+    },
+  );
+  for (const recipe of full.body.recipes) {
+    assert.ok(recipe.ingredients.length >= 4);
+    assert.ok(recipe.steps.length >= 3);
+    assert.ok(recipe.minutes > 0 && recipe.servings > 0);
+  }
+  const preview = await second.get("/api/recipes").expect(200);
+  assert.equal(preview.body.recipes.length, 5);
+  assert.equal(preview.body.total, 50);
+  assert.equal(preview.body.preview, true);
+});
+test("favorites, chosen recipes and shopping checks persist per account", async () => {
+  await mutate(user, csrfUser, "put", "/api/recipe-state/01", {
+    favorite: true,
+    inMenu: true,
+  }).expect(200);
+  await mutate(user, csrfUser, "put", "/api/shopping-check", {
+    itemKey: "01:0",
+    done: true,
+  }).expect(200);
+  const own = await user.get("/api/recipe-state").expect(200);
+  assert.deepEqual(
+    own.body.saved.find((item) => item.recipeId === "01"),
+    { recipeId: "01", favorite: 1, inMenu: 1 },
+  );
+  assert.ok(own.body.checked.includes("01:0"));
+  const other = await second.get("/api/recipe-state").expect(200);
+  assert.ok(!other.body.saved.some((item) => item.recipeId === "01"));
+  assert.ok(!other.body.checked.includes("01:0"));
+  await mutate(user, csrfUser, "put", "/api/recipe-state/99", {
+    favorite: true,
+    inMenu: true,
+  }).expect(404);
+});
+test("chef assistant enforces package and handles provider failure without spending quota", async () => {
+  await mutate(second, csrfSecond, "post", "/api/chef", {
+    question: "Posso trocar nozes?",
+  }).expect(403);
+  const old = global.fetch;
+  global.fetch = async () => ({ ok: false });
+  try {
+    const before =
+      db
+        .prepare("SELECT count FROM usage WHERE user_id=? AND day=?")
+        .get(adminId(), new Date().toISOString().slice(0, 10))?.count || 0;
+    await mutate(admin, csrfAdmin, "post", "/api/chef", {
+      question: "Como preparo antes?",
+      recipeId: "01",
+    }).expect(503);
+    const after =
+      db
+        .prepare("SELECT count FROM usage WHERE user_id=? AND day=?")
+        .get(adminId(), new Date().toISOString().slice(0, 10))?.count || 0;
+    assert.equal(after, before);
+  } finally {
+    global.fetch = old;
+  }
+});
+test("chef assistant returns provider answer with recipe context", async () => {
+  const old = global.fetch;
+  let requestBody;
+  global.fetch = async (_url, options) => {
+    requestBody = JSON.parse(options.body);
+    return {
+      ok: true,
+      json: async () => ({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: "Prepare a farofa no dia anterior e aqueça antes de servir.",
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    };
+  };
+  try {
+    const result = await mutate(admin, csrfAdmin, "post", "/api/chef", {
+      question: "Posso adiantar a farofa?",
+      recipeId: "22",
+      history: [
+        { role: "user", text: "Quero preparar antes." },
+        { role: "assistant", text: "Organize a ceia por etapas." },
+      ],
+    }).expect(200);
+    assert.equal(result.body.source, "gemini");
+    assert.match(result.body.answer, /dia anterior/);
+    assert.match(
+      requestBody.contents.at(-1).parts[0].text,
+      /Farofa natalina com castanhas/,
+    );
+    assert.equal(requestBody.contents[0].role, "user");
+    assert.equal(requestBody.contents[1].role, "model");
+    assert.match(
+      requestBody.contents.at(-1).parts[0].text,
+      /Bruschetta de tomate e manjericão/,
+    );
+  } finally {
+    global.fetch = old;
+  }
+});
+function adminId() {
+  return db.prepare("SELECT id FROM users WHERE role='admin'").get().id;
+}
 test("verification tokens expire, are single-use, and prove email ownership", async () => {
   const token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO verifications VALUES(?,?,?)").run(
@@ -301,7 +397,8 @@ test("password resets are single-use and invalidate old sessions", async () => {
 test("account export is scoped and account deletion cascades", async () => {
   const r = await second.get("/api/account/export");
   assert.equal(r.body.user.email, "outra@test.example");
-  assert.equal(r.body.campaigns.length, 0);
+  assert.equal(r.body.recipes.length, 0);
+  assert.equal(r.body.shoppingChecks.length, 0);
   await mutate(second, csrfSecond, "delete", "/api/account", {
     password: "Another-long-password-123!",
   }).expect(200);
@@ -318,12 +415,4 @@ test("static server does not expose secrets; CSP and security headers exist", as
   assert.match(r.headers["content-security-policy"], /frame-ancestors 'none'/);
   assert.equal(r.headers["x-content-type-options"], "nosniff");
   assert.equal(r.headers["cache-control"], "no-store");
-});
-test("template messages use supplied facts and distinct tones", () => {
-  const d = { store: "Minha loja", product: "Presente", price: 47 };
-  assert.notEqual(
-    draftCopy({ ...d, tone: "direto" }).caption,
-    draftCopy({ ...d, tone: "elegante" }).caption,
-  );
-  assert.match(draftCopy(d).whatsapp, /47,00/);
 });

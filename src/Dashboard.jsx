@@ -1,12 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutGrid,
-  Image,
+  BookOpen,
   Sparkles,
-  CalendarDays,
-  Calculator,
-  FolderHeart,
+  ShoppingBasket,
+  Heart,
   Settings,
   UserRound,
   LogOut,
@@ -14,7 +13,6 @@ import {
   ArrowRight,
   Plus,
   Check,
-  Copy,
   Download,
   Trash2,
   LoaderCircle,
@@ -22,98 +20,218 @@ import {
   ShieldCheck,
   Menu,
   X,
-  Lock,
   Save,
+  Clock3,
+  Users,
+  Search,
+  Printer,
+  ChevronLeft,
 } from "lucide-react";
 import { Logo, Button, useApp } from "./main";
 import { Pricing } from "./Landing";
-import { api, money, download } from "./api";
-import { renderArt } from "./art";
-const defaults = {
-  store: "Minha loja",
-  product: "Kit de autocuidado",
-  price: 59.9,
-  tone: "acolhedor",
-  objective: "apresentar",
-};
+import { api, download } from "./api";
+
 const nav = [
-  ["", "Minha vitrine", LayoutGrid],
-  ["artes", "Estúdio de artes", Image],
-  ["textos", "Assistente de textos", Sparkles],
-  ["calendario", "Meu calendário", CalendarDays],
-  ["calculadora", "Calculadora de margem", Calculator],
-  ["campanhas", "Minhas campanhas", FolderHeart],
+  ["", "Meu Natal", LayoutGrid],
+  ["receitas", "50 receitas", BookOpen],
+  ["favoritos", "Favoritas", Heart],
+  ["compras", "Lista de compras", ShoppingBasket],
+  ["ia", "Assistente de cozinha", Sparkles],
   ["pacotes", "Conhecer pacotes", Gift],
   ["conta", "Minha conta", UserRound],
 ];
+function PageHeading({ label, title, text }) {
+  return (
+    <div className="app-heading">
+      <div>
+        <p className="eyebrow">{label}</p>
+        <h1>{title}</h1>
+        <p>{text}</p>
+      </div>
+    </div>
+  );
+}
+function Empty({ icon: Icon, title, text, to, button }) {
+  return (
+    <div className="copy-empty">
+      <span className="large-spark">
+        <Icon size={34} />
+      </span>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      {to && (
+        <Button to={to}>
+          {button}
+          <ArrowUpRight size={17} />
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const { user, setUser, config, notify } = useApp();
-  const [library, setLibrary] = useState(null),
-    [campaigns, setCampaigns] = useState([]),
-    [data, setData] = useState(defaults),
-    [mobile, setMobile] = useState(false),
-    [error, setError] = useState("");
   const location = useLocation(),
-    navigate = useNavigate(),
-    page = location.pathname.split("/")[2] || "";
+    navigate = useNavigate();
+  const page = location.pathname.split("/")[2] || "";
+  const recipeId = location.pathname.split("/")[3];
   const paid = user.plan !== "free";
-  async function refresh() {
-    const [l, c, m] = await Promise.all([
-      api("/library"),
-      api("/campaigns"),
-      api("/me"),
-    ]);
-    setLibrary(l);
-    setCampaigns(c.campaigns);
-    setUser(m.user);
-  }
+  const [catalog, setCatalog] = useState(null),
+    [saved, setSaved] = useState([]),
+    [checked, setChecked] = useState([]),
+    [error, setError] = useState(""),
+    [mobile, setMobile] = useState(false);
+  const [search, setSearch] = useState(""),
+    [category, setCategory] = useState("Todas");
   useEffect(() => {
-    refresh().catch((e) => setError(e.message));
+    Promise.all([api("/recipes"), api("/recipe-state"), api("/me")])
+      .then(([r, s, m]) => {
+        setCatalog(r);
+        setSaved(s.saved);
+        setChecked(s.checked);
+        setUser(m.user);
+      })
+      .catch((e) => setError(e.message));
   }, []);
   useEffect(() => {
     setMobile(false);
   }, [page]);
-  async function toggleDay(day, done) {
-    setLibrary((l) => ({
-      ...l,
-      completed: done
-        ? [...new Set([...l.completed, day])]
-        : l.completed.filter((d) => d !== day),
-    }));
+  const allRecipes = catalog?.recipes || [];
+  const favorites = allRecipes.filter(
+    (recipe) => saved.find((item) => item.recipeId === recipe.id)?.favorite,
+  );
+  const menuRecipes = allRecipes.filter(
+    (recipe) => saved.find((item) => item.recipeId === recipe.id)?.inMenu,
+  );
+  const shoppingItems = useMemo(
+    () =>
+      menuRecipes.flatMap((recipe) =>
+        recipe.ingredients.map((ingredient, index) => ({
+          key: `${recipe.id}:${index}`,
+          ingredient,
+          recipe: recipe.title,
+        })),
+      ),
+    [menuRecipes],
+  );
+  const filtered = allRecipes.filter(
+    (recipe) =>
+      (category === "Todas" || recipe.category === category) &&
+      `${recipe.title} ${recipe.category} ${recipe.ingredients.join(" ")}`
+        .toLocaleLowerCase("pt-BR")
+        .includes(search.toLocaleLowerCase("pt-BR")),
+  );
+  async function toggleRecipe(id, field) {
+    const previous = saved;
+    const current = saved.find((item) => item.recipeId === id) || {
+      recipeId: id,
+      favorite: 0,
+      inMenu: 0,
+    };
+    const next = { ...current, [field]: current[field] ? 0 : 1 };
+    setSaved([...saved.filter((item) => item.recipeId !== id), next]);
     try {
-      await api("/checklist/" + day, { method: "PUT", body: { done } });
+      await api("/recipe-state/" + id, {
+        method: "PUT",
+        body: { favorite: !!next.favorite, inMenu: !!next.inMenu },
+      });
+      notify(
+        field === "inMenu"
+          ? next.inMenu
+            ? "Receita adicionada à lista de compras."
+            : "Receita removida da lista."
+          : next.favorite
+            ? "Receita salva nas favoritas."
+            : "Receita removida das favoritas.",
+      );
     } catch (e) {
+      setSaved(previous);
       notify(e.message);
-      await refresh();
+    }
+  }
+  async function toggleCheck(key) {
+    const previous = checked,
+      done = !checked.includes(key);
+    setChecked(
+      done ? [...checked, key] : checked.filter((item) => item !== key),
+    );
+    try {
+      await api("/shopping-check", {
+        method: "PUT",
+        body: { itemKey: key, done },
+      });
+    } catch (e) {
+      setChecked(previous);
+      notify(e.message);
     }
   }
   async function buy(plan) {
     try {
-      const r = await api("/checkout", { method: "POST", body: { plan } });
-      window.location.assign(r.url);
-    } catch (e) {
-      notify(e.message);
-    }
-  }
-  async function save(templateId) {
-    if (!paid) {
-      navigate("/app/pacotes");
-      return;
-    }
-    try {
-      await api("/campaigns", {
+      const response = await api("/checkout", {
         method: "POST",
-        body: {
-          name: data.product,
-          data: { ...data, ...(templateId ? { templateId } : {}) },
-        },
+        body: { plan },
       });
-      await refresh();
-      notify("Campanha salva. Encontre-a em Minhas campanhas.");
+      window.location.assign(response.url);
     } catch (e) {
       notify(e.message);
     }
   }
+  const card = (recipe) => (
+    <article className="recipe-card" key={recipe.id}>
+      <Link to={`/app/receitas/${recipe.id}`} className="recipe-card-main">
+        <div className="recipe-card-art" data-category={recipe.category}>
+          <span>
+            {
+              {
+                Entradas: "✦",
+                Principais: "✳",
+                Acompanhamentos: "❋",
+                Sobremesas: "♡",
+                Bebidas: "◌",
+              }[recipe.category]
+            }
+          </span>
+          <small>RECEITA {recipe.id}</small>
+        </div>
+        <div className="recipe-card-text">
+          <span className="recipe-category">{recipe.category}</span>
+          <h3>{recipe.title}</h3>
+          <p>
+            <Clock3 size={14} />
+            {recipe.minutes} min <Users size={14} />
+            {recipe.servings} porções
+          </p>
+          <span className="recipe-read">
+            Ver receita <ArrowUpRight size={15} />
+          </span>
+        </div>
+      </Link>
+      <button
+        className={
+          "recipe-heart " +
+          (saved.find((item) => item.recipeId === recipe.id)?.favorite
+            ? "active"
+            : "")
+        }
+        onClick={() => toggleRecipe(recipe.id, "favorite")}
+        aria-label={
+          (saved.find((item) => item.recipeId === recipe.id)?.favorite
+            ? "Remover dos favoritos: "
+            : "Favoritar: ") + recipe.title
+        }
+      >
+        <Heart
+          size={19}
+          fill={
+            saved.find((item) => item.recipeId === recipe.id)?.favorite
+              ? "currentColor"
+              : "none"
+          }
+        />
+      </button>
+    </article>
+  );
+  const selectedRecipe = allRecipes.find((recipe) => recipe.id === recipeId);
   return (
     <div className="app-layout">
       <aside className={"sidebar " + (mobile ? "is-open" : "")}>
@@ -127,18 +245,22 @@ export default function Dashboard() {
             <X />
           </button>
         </div>
-        <small className="sidebar-caption">SEU PEQUENO ESTÚDIO</small>
-        <nav aria-label="Ferramentas da vitrine">
+        <small className="sidebar-caption">SUA COZINHA DE NATAL</small>
+        <nav aria-label="Ferramentas da ceia">
           {[
             ...nav,
             ...(user.role === "admin"
               ? [["admin", "Administração", Settings]]
               : []),
-          ].map(([p, label, Icon]) => (
-            <NavLink to={"/app" + (p ? "/" + p : "")} end key={p}>
+          ].map(([path, label, Icon]) => (
+            <NavLink
+              to={"/app" + (path ? "/" + path : "")}
+              end={path !== "receitas"}
+              key={path}
+            >
               <Icon size={18} />
               {label}
-              {p === "textos" && <span className="tiny-tag">IA</span>}
+              {path === "ia" && <span className="tiny-tag">IA</span>}
             </NavLink>
           ))}
         </nav>
@@ -146,16 +268,17 @@ export default function Dashboard() {
           <Sparkles size={18} />
           <strong>
             {paid
-              ? "Mais ideias, menos esforço."
-              : "Sua próxima campanha começa aqui."}
+              ? "Sua ceia, do seu jeito."
+              : "Sua próxima receita começa aqui."}
           </strong>
           <p>
             {paid
-              ? "Seu pacote " + user.plan + " está ativo."
-              : "Conheça os pacotes a partir de R$ 27."}
+              ? `Seu pacote ${user.plan} está ativo.`
+              : "Conheça as 5 receitas da prévia."}
           </p>
-          <Link to="/app/pacotes">
-            Ver pacotes <ArrowRight size={14} />
+          <Link to={paid ? "/app/ia" : "/app/pacotes"}>
+            {paid ? "Abrir assistente" : "Ver pacotes"}
+            <ArrowRight size={14} />
           </Link>
         </div>
         <div className="sidebar-user">
@@ -166,7 +289,7 @@ export default function Dashboard() {
               {user.role === "admin"
                 ? "Administrador · acesso total"
                 : user.plan === "free"
-                  ? "Amostra gratuita"
+                  ? "Prévia gratuita"
                   : user.plan}
             </small>
           </div>
@@ -175,7 +298,7 @@ export default function Dashboard() {
             onClick={async () => {
               try {
                 if (user.id === "demo") {
-                  localStorage.removeItem("vitrine-demo-session");
+                  localStorage.removeItem("ceia-demo-session");
                   setUser(null);
                   return;
                 }
@@ -208,7 +331,7 @@ export default function Dashboard() {
           </button>
           <span>
             Meu espaço <span>/</span>{" "}
-            {nav.find((n) => n[0] === page)?.[1] || "Administração"}
+            {nav.find((item) => item[0] === page)?.[1] || "Receita"}
           </span>
           <div>
             <span className="app-status">
@@ -217,11 +340,10 @@ export default function Dashboard() {
                 ? "Acesso completo"
                 : paid
                   ? "Pacote ativo"
-                  : "Amostra grátis"}
+                  : "Prévia grátis"}
             </span>
             <Link to="/" className="site-link">
-              Ver site
-              <ArrowUpRight size={15} />
+              Ver site <ArrowUpRight size={15} />
             </Link>
           </div>
         </header>
@@ -233,10 +355,10 @@ export default function Dashboard() {
                 Tentar novamente
               </Button>
             </div>
-          ) : !library ? (
+          ) : !catalog ? (
             <div className="loading">
               <LoaderCircle className="spin" />
-              Carregando sua vitrine…
+              Preparando suas receitas…
             </div>
           ) : (
             <>
@@ -244,567 +366,503 @@ export default function Dashboard() {
                 <>
                   <div className="app-heading">
                     <div>
-                      <p className="eyebrow">UM NATAL COM A SUA CARA</p>
+                      <p className="eyebrow">SUA CEIA COMEÇA AQUI</p>
                       <h1>
-                        Vamos criar algo bonito, {user.name.split(" ")[0]}?
+                        Vamos cozinhar algo especial, {user.name.split(" ")[0]}?
                       </h1>
                       <p>
-                        Uma boa ideia, um produto especial e o seu próximo
-                        passo.
+                        Encontre a próxima receita e deixe a lista de compras
+                        tomar forma.
                       </p>
                     </div>
-                    <Button to="/app/artes">
-                      <Plus size={18} /> Criar uma arte
+                    <Button to="/app/receitas">
+                      <Plus size={18} /> Explorar receitas
                     </Button>
                   </div>
                   <div className="dashboard-banner">
                     <div>
-                      <span className="pill">SUA CAMPANHA COMEÇA AQUI</span>
+                      <span className="pill">UM NATAL COM SEU JEITO</span>
                       <h2>
-                        Seu produto merece
+                        Todo momento
                         <br />
-                        ser a próxima boa ideia
+                        bom começa
                         <br />
-                        de <em>presente.</em>
+                        em volta da <em>mesa.</em>
                       </h2>
-                      <Button to="/app/artes" className="cream-btn">
-                        Abrir meu estúdio
-                        <ArrowUpRight size={18} />
+                      <Button to="/app/receitas" className="cream-btn">
+                        Escolher minha receita <ArrowUpRight size={18} />
                       </Button>
                     </div>
                     <img
-                      src="/assets/christmas-gifts.png"
-                      alt="Presentes com laços vinho"
+                      src="/assets/ceia-prato.webp"
+                      alt="Prato natalino com peru assado e batatas"
                     />
                   </div>
                   <div className="stat-grid">
                     <div>
-                      <span>Modelos disponíveis</span>
+                      <span>Receitas disponíveis</span>
                       <strong>
-                        {library.templates.length}
-                        <small>prontos para personalizar</small>
+                        {allRecipes.length}
+                        <small>para escolher agora</small>
                       </strong>
                     </div>
                     <div>
-                      <span>Campanhas salvas</span>
+                      <span>Suas favoritas</span>
                       <strong>
-                        {campaigns.length}
-                        <small>suas ideias organizadas</small>
+                        {favorites.length}
+                        <small>para voltar quando quiser</small>
                       </strong>
                     </div>
                     <div>
-                      <span>Passos concluídos</span>
+                      <span>Na lista de compras</span>
                       <strong>
-                        {library.completed.length}
-                        <small>de 13 ações do calendário</small>
+                        {menuRecipes.length}
+                        <small>receitas selecionadas</small>
                       </strong>
                     </div>
                   </div>
                   <div className="section-subhead">
-                    <h2>O que vamos fazer hoje?</h2>
-                    <span>UM PASSO DE CADA VEZ</span>
+                    <h2>Qual é o próximo passo?</h2>
+                    <span>ESCOLHA POR ONDE COMEÇAR</span>
                   </div>
                   <div className="tool-grid">
                     {[
                       [
-                        "artes",
-                        Image,
-                        "Criar uma arte",
-                        "Sua marca, pronta para aparecer.",
+                        "receitas",
+                        BookOpen,
+                        "Escolher receitas",
+                        "Descubra pratos para compor a sua ceia.",
                       ],
                       [
-                        "textos",
+                        "compras",
+                        ShoppingBasket,
+                        "Organizar as compras",
+                        "Leve os ingredientes em uma lista só.",
+                      ],
+                      [
+                        "ia",
                         Sparkles,
-                        "Encontrar as palavras",
-                        "Uma mensagem com o seu jeito.",
+                        "Pedir uma ajuda",
+                        "Adapte o preparo com o assistente.",
                       ],
-                      [
-                        "calculadora",
-                        Calculator,
-                        "Conferir a margem",
-                        "Uma oferta boa também para você.",
-                      ],
-                    ].map(([p, Icon, t, d]) => (
-                      <Link to={"/app/" + p} className="tool-card" key={p}>
+                    ].map(([path, Icon, title, body]) => (
+                      <Link
+                        to={"/app/" + path}
+                        className="tool-card"
+                        key={path}
+                      >
                         <span className="small-icon">
                           <Icon />
                         </span>
-                        <h3>{t}</h3>
-                        <p>{d}</p>
+                        <h3>{title}</h3>
+                        <p>{body}</p>
                         <ArrowUpRight size={20} />
                       </Link>
                     ))}
                   </div>
                   {!paid && (
                     <div className="notice">
-                      Você está na amostra gratuita: 3 artes, textos por modelo
-                      e calculadora.{" "}
-                      <Link to="/app/pacotes">Conheça os pacotes →</Link>
+                      Você está conhecendo 5 receitas.{" "}
+                      <Link to="/app/pacotes">Veja como liberar as 50 →</Link>
                     </div>
                   )}
                 </>
               )}
-              {page === "artes" && (
-                <ArtStudio
-                  library={library}
-                  data={data}
-                  setData={setData}
-                  save={save}
-                  paid={paid}
-                />
-              )}
-              {page === "textos" && (
-                <CopyStudio data={data} setData={setData} save={save} />
-              )}
-              {page === "calculadora" && <Margin />}
-              {page === "calendario" && (
+              {page === "receitas" && !recipeId && (
                 <>
                   <PageHeading
-                    label="DO DIA 12 AO 24"
-                    title="Um passo por dia. Uma campanha no ar."
-                    text="Um roteiro sugerido para dezembro. Adapte as ações ao seu estoque e aos seus prazos."
+                    label="SEU LIVRO DE NATAL"
+                    title="50 receitas. Uma ceia com o seu jeito."
+                    text="Encontre o que combina com a sua mesa, salve favoritos e monte a lista de compras."
                   />
-                  {!paid && <PayNotice />}
-                  <div className="calendar-progress">
-                    <span>
-                      {library.completed.length} de 13 ações concluídas
-                    </span>
-                    <progress max="13" value={library.completed.length} />
-                  </div>
-                  <div className="calendar-grid">
-                    {library.calendar.map((c) => (
-                      <label
-                        className={
-                          "calendar-card " +
-                          (library.completed.includes(c.day) ? "done" : "")
-                        }
-                        key={c.day}
-                      >
-                        <div>
-                          <span>
-                            {c.day}
-                            <small>DEZ</small>
-                          </span>
-                          <input
-                            type="checkbox"
-                            disabled={!paid}
-                            checked={library.completed.includes(c.day)}
-                            onChange={(e) => toggleDay(c.day, e.target.checked)}
-                          />
-                        </div>
-                        <h3>{c.title}</h3>
-                        <p>{c.task}</p>
-                      </label>
-                    ))}
-                  </div>
-                </>
-              )}
-              {page === "campanhas" && (
-                <>
-                  <PageHeading
-                    label="IDEIAS QUE MERECEM FICAR"
-                    title="Suas campanhas, bem guardadas."
-                    text="Reabra, ajuste ou continue uma ideia de onde parou."
-                  />
-                  {campaigns.length ? (
-                    <div className="campaign-list">
-                      {campaigns.map((c) => (
-                        <article key={c.id}>
-                          <span className="small-icon">
-                            <FolderHeart />
-                          </span>
-                          <div>
-                            <h3>{c.name}</h3>
-                            <p>
-                              {c.data.store} · {money(c.data.price)} ·{" "}
-                              {new Date(c.created).toLocaleDateString("pt-BR")}
-                            </p>
-                          </div>
-                          <Button
-                            className="secondary small"
-                            onClick={() => {
-                              setData(c.data);
-                              navigate("/app/artes");
-                            }}
-                          >
-                            Abrir
-                            <ArrowUpRight size={15} />
-                          </Button>
-                          <button
-                            className="icon-btn"
-                            aria-label={"Excluir " + c.name}
-                            onClick={async () => {
-                              if (!confirm("Excluir esta campanha?")) return;
-                              try {
-                                await api("/campaigns/" + c.id, {
-                                  method: "DELETE",
-                                });
-                                await refresh();
-                                notify("Campanha excluída.");
-                              } catch (e) {
-                                notify(e.message);
-                              }
-                            }}
-                          >
-                            <Trash2 size={18} />
-                          </button>
-                        </article>
+                  <div className="recipe-filters">
+                    <label className="recipe-search">
+                      <Search size={19} />
+                      <input
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Busque por prato ou ingrediente"
+                        aria-label="Buscar receitas"
+                      />
+                    </label>
+                    <div
+                      className="recipe-tabs"
+                      role="group"
+                      aria-label="Categorias"
+                    >
+                      {catalog.categories.map((item) => (
+                        <button
+                          key={item}
+                          className={category === item ? "active" : ""}
+                          onClick={() => setCategory(item)}
+                        >
+                          {item}
+                        </button>
                       ))}
                     </div>
+                  </div>
+                  <div className="recipe-results-count">
+                    {filtered.length}{" "}
+                    {filtered.length === 1
+                      ? "receita encontrada"
+                      : "receitas encontradas"}
+                  </div>
+                  {filtered.length ? (
+                    <div className="recipe-grid">{filtered.map(card)}</div>
                   ) : (
                     <Empty
-                      icon={FolderHeart}
-                      title="Sua primeira campanha mora aqui."
-                      text="Crie uma arte ou um texto e salve sua ideia para continuar depois."
-                      to="/app/artes"
-                      button="Criar minha primeira arte"
+                      icon={Search}
+                      title="Nenhuma receita encontrada"
+                      text="Tente outro nome, categoria ou ingrediente."
+                    />
+                  )}
+                  {catalog.preview && (
+                    <div className="notice recipe-upsell">
+                      <strong>Gostou da prévia?</strong> O livro completo tem 50
+                      receitas para montar sua ceia.{" "}
+                      <Button to="/app/pacotes">
+                        Conhecer pacotes <ArrowUpRight size={16} />
+                      </Button>
+                    </div>
+                  )}
+                </>
+              )}
+              {page === "receitas" &&
+                recipeId &&
+                (selectedRecipe ? (
+                  <>
+                    <Link to="/app/receitas" className="back-link">
+                      <ChevronLeft size={17} /> Voltar às receitas
+                    </Link>
+                    <div className="recipe-detail-hero">
+                      <div>
+                        <p className="eyebrow">
+                          {selectedRecipe.category.toUpperCase()} · RECEITA{" "}
+                          {selectedRecipe.id}
+                        </p>
+                        <h1>{selectedRecipe.title}</h1>
+                        <p>
+                          Uma receita para preparar no seu ritmo e compartilhar
+                          à mesa.
+                        </p>
+                        <div className="recipe-meta">
+                          <span>
+                            <Clock3 size={17} />
+                            {selectedRecipe.minutes} minutos
+                          </span>
+                          <span>
+                            <Users size={17} />
+                            {selectedRecipe.servings} porções
+                          </span>
+                        </div>
+                        <div className="button-row">
+                          <Button
+                            onClick={() =>
+                              toggleRecipe(selectedRecipe.id, "inMenu")
+                            }
+                          >
+                            <ShoppingBasket size={17} />
+                            {saved.find(
+                              (item) => item.recipeId === selectedRecipe.id,
+                            )?.inMenu
+                              ? "Remover da lista"
+                              : "Adicionar à lista"}
+                          </Button>
+                          <Button
+                            className="secondary"
+                            onClick={() =>
+                              toggleRecipe(selectedRecipe.id, "favorite")
+                            }
+                          >
+                            <Heart size={17} />
+                            {saved.find(
+                              (item) => item.recipeId === selectedRecipe.id,
+                            )?.favorite
+                              ? "Favorita"
+                              : "Favoritar"}
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="recipe-detail-art" aria-hidden="true">
+                        ✳
+                        <span>
+                          FEITO PARA
+                          <br />
+                          COMPARTILHAR
+                        </span>
+                      </div>
+                    </div>
+                    <div className="recipe-detail-grid">
+                      <section className="panel recipe-ingredients">
+                        <h2>O que você vai precisar</h2>
+                        <p>
+                          Ingredientes para {selectedRecipe.servings} porções.
+                        </p>
+                        <ul>
+                          {selectedRecipe.ingredients.map((item) => (
+                            <li key={item}>
+                              <Check size={16} />
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                      <section className="panel recipe-steps">
+                        <h2>Como preparar</h2>
+                        <ol>
+                          {selectedRecipe.steps.map((step, index) => (
+                            <li key={step}>
+                              <span>{String(index + 1).padStart(2, "0")}</span>
+                              <p>{step}</p>
+                            </li>
+                          ))}
+                        </ol>
+                        <div className="recipe-tip">
+                          <Sparkles size={19} />
+                          <span>{selectedRecipe.tip}</span>
+                        </div>
+                      </section>
+                    </div>
+                    <div className="recipe-detail-bottom">
+                      <Button
+                        className="secondary"
+                        onClick={() => window.print()}
+                      >
+                        <Printer size={17} /> Imprimir receita
+                      </Button>
+                      <Button
+                        to={"/app/ia?receita=" + selectedRecipe.id}
+                        className="secondary"
+                      >
+                        <Sparkles size={17} /> Perguntar ao assistente
+                      </Button>
+                      <Button to="/app/receitas">
+                        Ver mais receitas <ArrowRight size={17} />
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <Empty
+                    icon={BookOpen}
+                    title="Receita indisponível"
+                    text="Esta receita ainda não está no seu pacote ou não foi encontrada."
+                    to="/app/receitas"
+                    button="Voltar ao livro"
+                  />
+                ))}
+              {page === "favoritos" && (
+                <>
+                  <PageHeading
+                    label="AS RECEITAS QUE FICARAM COM VOCÊ"
+                    title="Suas favoritas."
+                    text="Um cantinho para voltar aos pratos que você mais gostou."
+                  />
+                  {favorites.length ? (
+                    <div className="recipe-grid">{favorites.map(card)}</div>
+                  ) : (
+                    <Empty
+                      icon={Heart}
+                      title="Suas favoritas começam com uma escolha."
+                      text="Toque no coração de qualquer receita para encontrá-la aqui."
+                      to="/app/receitas"
+                      button="Explorar receitas"
                     />
                   )}
                 </>
               )}
+              {page === "compras" && (
+                <>
+                  <PageHeading
+                    label="TUDO EM UM SÓ LUGAR"
+                    title="Sua lista de compras."
+                    text="Adicione receitas à lista e confira cada ingrediente enquanto organiza a ceia."
+                  />
+                  {menuRecipes.length ? (
+                    <>
+                      <div className="shopping-summary">
+                        <strong>
+                          {menuRecipes.length}{" "}
+                          {menuRecipes.length === 1
+                            ? "receita selecionada"
+                            : "receitas selecionadas"}
+                        </strong>
+                        <span>
+                          {
+                            checked.filter((key) =>
+                              shoppingItems.some((item) => item.key === key),
+                            ).length
+                          }{" "}
+                          de {shoppingItems.length} ingredientes conferidos
+                        </span>
+                        <Button
+                          className="secondary"
+                          onClick={() =>
+                            download(
+                              menuRecipes
+                                .map(
+                                  (recipe) =>
+                                    `${recipe.title}\n${recipe.ingredients.map((item) => `• ${item}`).join("\n")}`,
+                                )
+                                .join("\n\n"),
+                              "lista-de-compras-natal.txt",
+                              "text/plain",
+                            )
+                          }
+                        >
+                          <Download size={16} /> Baixar lista
+                        </Button>
+                      </div>
+                      <div className="shopping-groups">
+                        {menuRecipes.map((recipe) => (
+                          <section
+                            className="panel shopping-group"
+                            key={recipe.id}
+                          >
+                            <div className="shopping-group-head">
+                              <h2>{recipe.title}</h2>
+                              <button
+                                onClick={() =>
+                                  toggleRecipe(recipe.id, "inMenu")
+                                }
+                                aria-label={`Remover ${recipe.title} da lista`}
+                              >
+                                <X size={17} />
+                              </button>
+                            </div>
+                            {recipe.ingredients.map((ingredient, index) => {
+                              const key = `${recipe.id}:${index}`;
+                              return (
+                                <label
+                                  key={key}
+                                  className={
+                                    checked.includes(key) ? "checked" : ""
+                                  }
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked.includes(key)}
+                                    onChange={() => toggleCheck(key)}
+                                  />
+                                  <span>{ingredient}</span>
+                                </label>
+                              );
+                            })}
+                          </section>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <Empty
+                      icon={ShoppingBasket}
+                      title="A lista está esperando a primeira receita."
+                      text="Abra uma receita e toque em “Adicionar à lista”. Os ingredientes aparecem aqui automaticamente."
+                      to="/app/receitas"
+                      button="Escolher receitas"
+                    />
+                  )}
+                </>
+              )}
+              {page === "ia" && (
+                <ChefAssistant
+                  recipes={allRecipes}
+                  config={config}
+                  user={user}
+                />
+              )}
               {page === "pacotes" && (
                 <>
                   <PageHeading
-                    label="MAIS POSSIBILIDADES PARA SUA LOJA"
-                    title="Escolha o próximo passo da sua vitrine."
-                    text="Pagamento único, 12 meses de acesso e seus arquivos PNG para guardar."
+                    label="ESCOLHA SEU PACOTE"
+                    title="Sua ceia do começo ao fim."
+                    text="Libere as 50 receitas completas. No Completo, converse também com o assistente de cozinha quando a IA estiver ativa."
                   />
                   <Pricing onBuy={buy} />
                   <p className="pricing-note">
                     Use o mesmo e-mail da sua conta no checkout:{" "}
-                    <strong>{user.email}</strong>.<br />* IA:{" "}
+                    <strong>{user.email}</strong>. IA:{" "}
                     {config.aiConfigured
                       ? "integração configurada"
-                      : "ativação em preparação"}
-                    . Modelos prontos funcionam sem IA.
+                      : "integração ainda não ativada"}
+                    . Compras dependem da configuração do vendedor.
                   </p>
-                  <Button
-                    className="secondary"
-                    onClick={async () => {
-                      try {
-                        await refresh();
-                        notify("Status de acesso atualizado.");
-                      } catch (e) {
-                        notify(e.message);
-                      }
-                    }}
-                  >
-                    Já paguei · atualizar meu acesso
-                  </Button>
                 </>
               )}
               {page === "conta" && <Account />}
               {page === "admin" && user.role === "admin" && <Admin />}
-              {page === "admin" && user.role !== "admin" && (
-                <Empty
-                  icon={Lock}
-                  title="Área restrita"
-                  text="Esta área é exclusiva da administração."
-                  to="/app"
-                  button="Voltar ao painel"
-                />
-              )}
-              {![
-                "",
-                "artes",
-                "textos",
-                "calculadora",
-                "calendario",
-                "campanhas",
-                "pacotes",
-                "conta",
-                "admin",
-              ].includes(page) && (
-                <Empty
-                  icon={Gift}
-                  title="Página não encontrada"
-                  text="Escolha uma ferramenta no menu."
-                  to="/app"
-                  button="Minha vitrine"
-                />
-              )}
             </>
           )}
         </main>
         <footer className="app-footer">
-          <span>Feito para quem faz acontecer. ✦</span>
+          <span>
+            © {new Date().getFullYear()} Ceia · Cozinhar também é celebrar.
+          </span>
           <div>
-            <Link to="/privacidade">Privacidade</Link>
             <Link to="/termos">Termos</Link>
+            <Link to="/privacidade">Privacidade</Link>
           </div>
         </footer>
       </div>
     </div>
   );
 }
-function PageHeading({ label, title, text }) {
-  return (
-    <div className="app-heading">
-      <div>
-        <p className="eyebrow">{label}</p>
-        <h1>{title}</h1>
-        <p>{text}</p>
-      </div>
-    </div>
-  );
-}
-function Empty({ icon: Icon, title, text, to, button }) {
-  return (
-    <div className="empty">
-      <span className="small-icon">
-        <Icon />
-      </span>
-      <h2>{title}</h2>
-      <p>{text}</p>
-      <Button to={to}>
-        {button}
-        <ArrowUpRight size={17} />
-      </Button>
-    </div>
-  );
-}
-function PayNotice() {
-  return (
-    <div className="notice">
-      <Lock size={16} /> Escolha um pacote para salvar seu progresso e suas
-      campanhas. <Link to="/app/pacotes">Ver pacotes →</Link>
-    </div>
-  );
-}
-function ProductFields({ data, setData }) {
-  return (
-    <>
-      <label>
-        Nome da sua loja
-        <input
-          value={data.store}
-          onChange={(e) => setData({ ...data, store: e.target.value })}
-          maxLength={120}
-          required
-        />
-      </label>
-      <label>
-        Produto ou oferta
-        <input
-          value={data.product}
-          onChange={(e) => setData({ ...data, product: e.target.value })}
-          maxLength={120}
-          required
-        />
-      </label>
-      <label>
-        Preço (R$)
-        <input
-          type="number"
-          min="0.01"
-          step="0.01"
-          max="999999"
-          value={data.price}
-          onChange={(e) => setData({ ...data, price: e.target.value })}
-          required
-        />
-      </label>
-    </>
-  );
-}
-function ArtStudio({ library, data, setData, save, paid }) {
-  const { notify } = useApp();
-  const [id, setId] = useState(data.templateId || library.templates[0].id),
-    [filter, setFilter] = useState("todos"),
+
+function ChefAssistant({ recipes, config, user }) {
+  const [question, setQuestion] = useState(""),
+    [recipeId, setRecipeId] = useState(
+      () => new URLSearchParams(window.location.search).get("receita") || "",
+    ),
+    [messages, setMessages] = useState(() => {
+      try {
+        const data = JSON.parse(
+          sessionStorage.getItem("ceia-chat-" + user.id) || "[]",
+        );
+        return Array.isArray(data)
+          ? data
+              .filter(
+                (message) =>
+                  ["user", "assistant"].includes(message.role) &&
+                  typeof message.text === "string",
+              )
+              .slice(-12)
+          : [];
+      } catch {
+        return [];
+      }
+    }),
     [busy, setBusy] = useState(false),
-    [ready, setReady] = useState(false),
-    [photos, setPhotos] = useState([]),
-    [placement, setPlacement] = useState("mosaico");
-  const ref = useRef();
-  const photoUrls = useRef([]);
-  useEffect(() => () => photoUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
-  function removePhotos() {
-    photoUrls.current.forEach((url) => URL.revokeObjectURL(url));
-    photoUrls.current = [];
-    setPhotos([]);
-  }
-  const template =
-    library.templates.find((t) => t.id === id) || library.templates[0];
-  useEffect(() => {
-    setReady(false);
-    let alive = true;
-    renderArt(ref.current, template, data, photos, placement)
-      .then(() => alive && setReady(true))
-      .catch(() =>
-        notify("Não foi possível carregar a imagem. Atualize a página."),
-      );
-    return () => {
-      alive = false;
-    };
-  }, [template, data, photos, placement]);
-  async function exportPNG() {
-    if (!ready) return;
-    setBusy(true);
-    try {
-      const a = document.createElement("a");
-      a.download = `vitrine-${template.id}.png`;
-      a.href = ref.current.toDataURL("image/png");
-      a.click();
-      notify("Arte exportada em PNG. Pronta para a sua vitrine.");
-    } catch {
-      notify("Não foi possível exportar. Tente novamente.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <>
-      <PageHeading
-        label="SEU ESTÚDIO DE ARTES"
-        title="Uma ideia bonita merece aparecer."
-        text="Escolha um modelo, preencha sua oferta e baixe sua arte em alta resolução."
-      />
-      <div className="studio-grid">
-        <div className="panel">
-          <h2>01 · Dê a sua identidade</h2>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              save(template.id);
-            }}
-          >
-            <ProductFields data={data} setData={setData} />
-            <label>
-              Fotos dos seus produtos (até 3)
-              <input
-                type="file"
-                multiple
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => {
-                  const files = Array.from(e.target.files || []).slice(0, 3);
-                  if (!files.length) return;
-                  if (files.some(f => !["image/png", "image/jpeg", "image/webp"].includes(f.type) || f.size > 8 * 1024 * 1024)) {
-                    notify("Use uma imagem PNG, JPG ou WebP de até 8 MB.");
-                    return;
-                  }
-                  removePhotos();
-                  const urls = files.map(f => URL.createObjectURL(f));
-                  photoUrls.current = urls;
-                  setPhotos(urls);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-            {photos.length > 0 && <div className="photo-order">{photos.map((url,index)=><div key={url}><img src={url} alt={`Foto ${index+1}`} /><span>{index===0?'Principal':`Detalhe ${index+1}`}</span><button type="button" disabled={index===0} onClick={()=>setPhotos(current=>{const next=[...current];[next[index-1],next[index]]=[next[index],next[index-1]];return next})} aria-label={`Mover foto ${index+1} para cima`}>↑</button><button type="button" disabled={index===photos.length-1} onClick={()=>setPhotos(current=>{const next=[...current];[next[index+1],next[index]]=[next[index],next[index+1]];return next})} aria-label={`Mover foto ${index+1} para baixo`}>↓</button><button type="button" onClick={()=>{URL.revokeObjectURL(url);photoUrls.current=photoUrls.current.filter(x=>x!==url);setPhotos(photos.filter((_,i)=>i!==index))}}>Remover</button></div>)}</div>}
-            {photos.length > 1 && <label>Posição das fotos<select value={placement} onChange={e=>setPlacement(e.target.value)}><option value="mosaico">Mosaico · principal + detalhes</option><option value="automatico">Uma foto em destaque</option></select></label>}
-            {photos.length > 0 && (
-              <button
-                className="text-link"
-                type="button"
-                onClick={removePhotos}
-              >
-                Remover todas as fotos
-              </button>
-            )}
-            <small className="muted">
-              As fotos ficam no seu navegador e entram no PNG. Elas não são salvas com a
-              campanha.
-            </small>
-            <h2>02 · Escolha a composição</h2>
-            <label>
-              Formato
-              <select
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-              >
-                <option value="todos">Todos os formatos</option>
-                <option value="quadrado">Feed · 1080 × 1080</option>
-                <option value="story">Story · 1080 × 1920</option>
-                <option value="retrato">Retrato · 1080 × 1350</option>
-              </select>
-            </label>
-            <div className="template-picker">
-              {library.templates
-                .filter((t) => filter === "todos" || t.format === filter)
-                .map((t) => (
-                  <button
-                    type="button"
-                    key={t.id}
-                    onClick={() => setId(t.id)}
-                    className={template.id === t.id ? "selected" : ""}
-                    aria-pressed={template.id === t.id}
-                    title={t.name + " · " + t.format}
-                  >
-                    <span style={{ background: t.bg, color: t.fg }}>
-                      ✳︎<small>{t.layout}</small>
-                    </span>
-                    <small>
-                      {t.theme} · {t.format}
-                    </small>
-                  </button>
-                ))}
-            </div>
-            {!paid && (
-              <small className="muted">
-                3 modelos na amostra. Pacotes com 12 ou 36 opções.
-              </small>
-            )}
-            <Button type="submit" className="secondary">
-              <Save size={17} />
-              {paid ? "Salvar campanha" : "Liberar campanhas salvas"}
-            </Button>
-          </form>
-        </div>
-        <div className="preview-panel">
-          <div className="preview-header">
-            <span>PRÉVIA DA SUA ARTE</span>
-            <span>
-              {template.format === "story"
-                ? "1080 × 1920"
-                : template.format === "retrato"
-                  ? "1080 × 1350"
-                  : "1080 × 1080"}{" "}
-              PX
-            </span>
-          </div>
-          <div className="canvas-wrap">
-            <canvas ref={ref} aria-label="Prévia da arte personalizada" />
-          </div>
-          <Button
-            disabled={
-              !ready ||
-              busy ||
-              !data.store.trim() ||
-              !data.product.trim() ||
-              Number(data.price) <= 0
-            }
-            onClick={exportPNG}
-          >
-            <Download size={18} />
-            {busy ? "Exportando…" : "Baixar minha arte em PNG"}
-          </Button>
-          <small>
-            Confira o produto, preço e condições antes de publicar.
-            <br />A fotografia é decorativa; ela não representa o seu produto.
-          </small>
-        </div>
-      </div>
-    </>
-  );
-}
-function CopyStudio({ data, setData, save }) {
-  const { user, config, notify } = useApp();
-  const [result, setResult] = useState(null),
-    [busy, setBusy] = useState(false),
-    [ai, setAi] = useState(false),
     [error, setError] = useState("");
-  async function create(e) {
-    e.preventDefault();
+  useEffect(() => {
+    sessionStorage.setItem(
+      "ceia-chat-" + user.id,
+      JSON.stringify(messages.slice(-12)),
+    );
+  }, [messages, user.id]);
+  const enabled =
+    user.plan === "completo" && config.aiConfigured && !config.demoMode;
+  async function ask(event) {
+    event.preventDefault();
+    if (!question.trim()) return;
+    const asked = question.trim();
+    const history = messages.slice(-6);
+    setQuestion("");
     setError("");
+    setMessages((current) => [
+      ...current.slice(-11),
+      { role: "user", text: asked },
+    ]);
     setBusy(true);
     try {
-      setResult(
-        await api("/copy", {
-          method: "POST",
-          body: { ...data, price: Number(data.price), useAI: ai },
-        }),
-      );
+      const result = await api("/chef", {
+        method: "POST",
+        body: { question: asked, history, ...(recipeId ? { recipeId } : {}) },
+      });
+      setMessages((current) => [
+        ...current.slice(-11),
+        { role: "assistant", text: result.answer },
+      ]);
     } catch (e) {
+      setMessages((current) => current.slice(0, -1));
+      setQuestion(asked);
       setError(e.message);
     } finally {
       setBusy(false);
@@ -813,298 +871,147 @@ function CopyStudio({ data, setData, save }) {
   return (
     <>
       <PageHeading
-        label="ASSISTENTE DE TEXTOS"
-        title="Encontre as palavras. Mantenha seu jeito."
-        text="Crie uma legenda e uma mensagem prontas para revisar, copiar e usar."
+        label="SUA AJUDA NA COZINHA"
+        title="Pergunte. Adapte. Cozinhe com mais confiança."
+        text="Tire dúvidas sobre preparo, substituições e organização da ceia. Revise sempre as sugestões da IA."
       />
-      <div className="studio-grid">
-        <div className="panel">
-          <form onSubmit={create}>
-            <ProductFields data={data} setData={setData} />
-            <label>
-              Tom de voz
-              <select
-                value={data.tone}
-                onChange={(e) => setData({ ...data, tone: e.target.value })}
+      <div className="chef-layout">
+        <div className="panel chef-main">
+          <div className="chef-status">
+            <span className="small-icon">
+              <Sparkles />
+            </span>
+            <div>
+              <strong>Assistente de cozinha</strong>
+              <small>
+                {enabled
+                  ? "IA Gemini disponível · até 20 perguntas por dia"
+                  : "IA aguardando configuração ou acesso ao pacote Completo"}
+              </small>
+            </div>
+            {messages.length > 0 && (
+              <button
+                className="chef-clear"
+                type="button"
+                onClick={() => {
+                  setMessages([]);
+                  setError("");
+                }}
               >
-                <option value="acolhedor">Acolhedor · próximo e gentil</option>
-                <option value="direto">Direto · curto e objetivo</option>
-                <option value="elegante">
-                  Elegante · cuidado nos detalhes
-                </option>
+                <Trash2 size={15} /> Limpar conversa
+              </button>
+            )}
+          </div>
+          {!enabled && (
+            <div className="notice">
+              {user.plan !== "completo" ? (
+                <>
+                  O assistente faz parte do pacote Completo.{" "}
+                  <Link to="/app/pacotes">Conhecer pacote →</Link>
+                </>
+              ) : (
+                "O operador ainda precisa ativar a chave Gemini. As receitas e a lista de compras continuam disponíveis."
+              )}
+            </div>
+          )}
+          <div className="chef-chat" aria-live="polite">
+            {messages.length ? (
+              messages.map((message, index) => (
+                <div className={"chef-message " + message.role} key={index}>
+                  <span>{message.role === "assistant" ? "✳ IA" : "VOCÊ"}</span>
+                  <p>{message.text}</p>
+                </div>
+              ))
+            ) : (
+              <div className="chef-welcome">
+                <span>✳</span>
+                <h2>O que está acontecendo na sua cozinha?</h2>
+                <p>
+                  Escolha uma receita para contextualizar a pergunta ou pergunte
+                  sobre a ceia em geral.
+                </p>
+              </div>
+            )}
+            {busy && (
+              <div className="chef-message assistant">
+                <LoaderCircle className="spin" size={18} /> Pensando na melhor
+                resposta…
+              </div>
+            )}
+          </div>
+          <form onSubmit={ask} className="chef-form">
+            <label>
+              Receita de referência (opcional)
+              <select
+                value={recipeId}
+                onChange={(event) => setRecipeId(event.target.value)}
+              >
+                <option value="">Minha ceia em geral</option>
+                {recipes.map((recipe) => (
+                  <option key={recipe.id} value={recipe.id}>
+                    {recipe.title}
+                  </option>
+                ))}
               </select>
             </label>
             <label>
-              Objetivo
-              <select
-                value={data.objective}
-                onChange={(e) =>
-                  setData({ ...data, objective: e.target.value })
-                }
-              >
-                <option value="apresentar">Apresentar meu produto</option>
-                <option value="retomar">Retomar uma conversa</option>
-                <option value="agradecer">Agradecer uma compra</option>
-              </select>
-            </label>
-            <label className="checkbox ai-toggle">
-              <input
-                type="checkbox"
-                checked={ai}
-                disabled={user.plan !== "completo"}
-                onChange={(e) => setAi(e.target.checked)}
+              Sua pergunta
+              <textarea
+                value={question}
+                onChange={(event) => setQuestion(event.target.value)}
+                placeholder="Ex.: Posso preparar a farofa no dia anterior?"
+                maxLength={800}
+                rows={3}
+                disabled={!enabled || busy}
               />
-              <span>
-                <strong>Personalizar com IA</strong>
-                <small>
-                  {user.plan !== "completo"
-                    ? "Disponível no pacote Completo"
-                    : config.aiConfigured
-                      ? "Até 20 adaptações por dia"
-                      : "Em preparação · modelos prontos disponíveis"}
-                </small>
-              </span>
-              <Sparkles size={18} />
             </label>
-            <small className="muted">
-              Envie apenas informações do produto. Não inclua dados pessoais de
-              clientes.
-            </small>
             {error && (
-              <div role="alert" className="notice error">
+              <div className="notice error" role="alert">
                 {error}
               </div>
             )}
-            <Button disabled={busy}>
+            <Button disabled={!enabled || busy || question.trim().length < 5}>
               {busy ? (
                 <LoaderCircle className="spin" size={18} />
               ) : (
                 <Sparkles size={18} />
               )}{" "}
-              {busy ? "Preparando suas palavras…" : "Criar meus textos"}
+              Perguntar ao assistente
             </Button>
+            <small>
+              Evite enviar dados pessoais. Em caso de alergia, confira rótulos e
+              contaminação cruzada.
+            </small>
           </form>
         </div>
-        <div className="copy-results">
-          {result ? (
-            <>
-              <div className="result-label">
-                <span className="pill">
-                  {result.source === "gemini"
-                    ? "ADAPTADO COM GEMINI"
-                    : "CRIADO COM MODELO PRONTO"}
-                </span>
-              </div>
-              {result.notice && <div className="notice">{result.notice}</div>}
-              {[
-                ["headline", "Título da campanha"],
-                ["caption", "Legenda para Instagram"],
-                ["whatsapp", "Mensagem para WhatsApp"],
-                ["cta", "Chamada para ação"],
-              ].map(([key, t]) => (
-                <article className="panel copy-card" key={key}>
-                  <div>
-                    <h3>{t}</h3>
-                    <button
-                      className="icon-btn"
-                      aria-label={"Copiar " + t}
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(result.copy[key]);
-                          notify("Texto copiado.");
-                        } catch {
-                          notify("Selecione o texto e copie manualmente.");
-                        }
-                      }}
-                    >
-                      <Copy size={16} />
-                    </button>
-                  </div>
-                  <p>{result.copy[key]}</p>
-                </article>
-              ))}
-              <div className="button-row">
-                <Button
-                  className="secondary"
-                  onClick={() =>
-                    download(
-                      Object.entries(result.copy)
-                        .map(([k, v]) => `${k}\n${v}`)
-                        .join("\n\n"),
-                      "minha-campanha.txt",
-                      "text/plain",
-                    )
-                  }
-                >
-                  <Download size={16} />
-                  Baixar textos
-                </Button>
-                <Button className="secondary" onClick={() => save()}>
-                  <Save size={16} />
-                  Salvar dados da campanha
-                </Button>
-              </div>
-            </>
-          ) : (
-            <div className="copy-empty">
-              <span className="large-spark">✳︎</span>
-              <h2>
-                O próximo “me conta mais”
-                <br />
-                pode começar aqui.
-              </h2>
-              <p>
-                Conte um pouco sobre sua oferta.
-                <br />
-                Vamos ajudar com as primeiras palavras.
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-      <MessageLibrary data={data} />
-    </>
-  );
-}
-function MessageLibrary({ data }) {
-  const { notify } = useApp();
-  const [items, setItems] = useState([]);
-  useEffect(() => {
-    api("/library")
-      .then((r) => setItems(r.sequences))
-      .catch(() => {});
-  }, []);
-  return (
-    <>
-      <div className="section-subhead">
-        <h2>Uma mensagem para cada momento</h2>
-        <span>BIBLIOTECA INCLUÍDA</span>
-      </div>
-      <div className="message-library">
-        {items.map((s) => {
-          const text = s.text
-            .replaceAll("{loja}", data.store)
-            .replaceAll("{produto}", data.product)
-            .replaceAll("{preco}", money(data.price));
-          return (
-            <article className="panel" key={s.id}>
-              <h3>{s.name}</h3>
-              <small>{s.description}</small>
-              <p>{text}</p>
-              <button
-                className="text-link"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(text);
-                    notify("Mensagem copiada.");
-                  } catch {
-                    notify("Selecione o texto e copie manualmente.");
-                  }
-                }}
-              >
-                Copiar mensagem <Copy size={14} />
-              </button>
-            </article>
-          );
-        })}
-      </div>
-    </>
-  );
-}
-function Margin() {
-  const [v, setV] = useState({
-    price: 59.9,
-    cost: 25,
-    packaging: 3,
-    shipping: 0,
-    tax: 6,
-    fee: 4,
-    discount: 0,
-  });
-  const set = (k, x) => setV({ ...v, [k]: Number(x) });
-  const net = v.price * (1 - v.discount / 100),
-    fixed = v.cost + v.packaging + v.shipping,
-    variable = (net * (v.tax + v.fee)) / 100,
-    profit = net - fixed - variable,
-    margin = net > 0 ? (profit / net) * 100 : 0,
-    breakeven =
-      v.tax + v.fee < 100 ? fixed / (1 - (v.tax + v.fee) / 100) : null;
-  return (
-    <>
-      <PageHeading
-        label="UMA OFERTA BOA TAMBÉM PARA VOCÊ"
-        title="Antes do desconto, confira a margem."
-        text="Simule os custos por unidade e veja quanto sobra da sua venda."
-      />
-      <div className="studio-grid">
-        <div className="panel">
-          <div className="form-grid">
-            {[
-              ["price", "Preço de venda (R$)"],
-              ["cost", "Custo do produto (R$)"],
-              ["packaging", "Embalagem (R$)"],
-              ["shipping", "Frete pago por você (R$)"],
-              ["tax", "Impostos (%)"],
-              ["fee", "Taxas de pagamento (%)"],
-              ["discount", "Desconto (%)"],
-            ].map(([k, t]) => (
-              <label key={k}>
-                {t}
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  max={["tax", "fee", "discount"].includes(k) ? 100 : 999999}
-                  value={v[k]}
-                  onChange={(e) =>
-                    set(
-                      k,
-                      Math.min(
-                        Math.max(Number(e.target.value), 0),
-                        ["tax", "fee", "discount"].includes(k) ? 100 : 999999,
-                      ),
-                    )
-                  }
-                />
-              </label>
-            ))}
+        <aside className="panel chef-prompts">
+          <h2>Por onde começar?</h2>
+          <p>Algumas ideias para conversar com o assistente:</p>
+          {[
+            "Como organizar uma ceia para 8 pessoas?",
+            "O que posso preparar no dia anterior?",
+            "Como adaptar um prato para quem não come carne?",
+            "Como evitar que o assado resseque?",
+          ].map((prompt) => (
+            <button
+              key={prompt}
+              onClick={() => setQuestion(prompt)}
+              disabled={!enabled}
+            >
+              {prompt}
+              <ArrowUpRight size={16} />
+            </button>
+          ))}
+          <div className="recipe-tip">
+            <ShieldCheck size={18} /> Sugestões da IA não substituem cuidados
+            com alergias e temperatura dos alimentos.
           </div>
-          <small className="muted">
-            Use as taxas reais do seu negócio. Este cálculo não inclui custos
-            fixos, aquisição de clientes ou custos não informados.
-          </small>
-        </div>
-        <div className={"margin-result " + (profit < 0 ? "negative" : "")}>
-          <p className="eyebrow light">SOBRA ESTIMADA POR VENDA</p>
-          <strong>{money(profit)}</strong>
-          <span>
-            {margin.toFixed(1).replace(".", ",")}% de margem de contribuição
-          </span>
-          <div>
-            <p>
-              Preço após desconto<b>{money(net)}</b>
-            </p>
-            <p>
-              Produto + embalagem + frete<b>{money(fixed)}</b>
-            </p>
-            <p>
-              Impostos + taxas<b>{money(variable)}</b>
-            </p>
-            <p>
-              Preço mínimo sem desconto
-              <b>{breakeven !== null ? money(breakeven) : "Taxas inviáveis"}</b>
-            </p>
-          </div>
-          <p className="margin-note">
-            {profit < 0
-              ? "Essa oferta está abaixo dos custos informados. Reveja o preço ou o desconto."
-              : "Essa é a margem de contribuição estimada, antes dos custos fixos. Não é o lucro líquido."}
-          </p>
-        </div>
+        </aside>
       </div>
     </>
   );
 }
+
 function Account() {
   const { user, setUser, notify } = useApp();
   const [busy, setBusy] = useState(false),
@@ -1209,14 +1116,14 @@ function Account() {
         </form>
         <div className="panel">
           <h2>Você tem o controle</h2>
-          <p>Exporte seus dados e campanhas em um arquivo JSON.</p>
+          <p>Exporte seus dados e preferências em um arquivo JSON.</p>
           <Button
             className="secondary"
             onClick={async () => {
               try {
                 download(
                   JSON.stringify(await api("/account/export"), null, 2),
-                  "meus-dados-vitrine.json",
+                  "meus-dados-ceia.json",
                 );
               } catch (e) {
                 notify(e.message);
@@ -1230,7 +1137,7 @@ function Account() {
             <div className="delete-account">
               <h3>Excluir minha conta</h3>
               <p>
-                Remove seu perfil, campanhas e preferências. Registros
+                Remove seu perfil, receitas salvas e preferências. Registros
                 financeiros sujeitos a retenção legal são preservados.
               </p>
               <form
@@ -1238,7 +1145,7 @@ function Account() {
                   e.preventDefault();
                   if (
                     !confirm(
-                      "Excluir sua conta e campanhas? Esta ação não pode ser desfeita.",
+                      "Excluir sua conta e suas preferências? Esta ação não pode ser desfeita.",
                     )
                   )
                     return;
@@ -1325,8 +1232,8 @@ function Admin() {
           <strong>{stats?.users}</strong>
         </div>
         <div>
-          <span>Campanhas criadas</span>
-          <strong>{stats?.campaigns}</strong>
+          <span>Receitas no catálogo</span>
+          <strong>50</strong>
         </div>
         <div>
           <span>Pedidos pagos</span>
@@ -1340,8 +1247,8 @@ function Admin() {
           </span>
           <h2>Inteligência artificial</h2>
           <p>
-            O Gemini só adapta textos curtos. Os modelos funcionam sem uma
-            chave.
+            O Gemini responde dúvidas de preparo e adaptação. As 50 receitas
+            funcionam sem uma chave.
           </p>
           <label>
             Chave da API Gemini

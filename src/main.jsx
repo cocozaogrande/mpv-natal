@@ -6,9 +6,17 @@ import {
   Route,
   Link,
   useLocation,
+  useNavigate,
   Navigate,
 } from "react-router-dom";
-import { Gift, ArrowUpRight, Check, LoaderCircle, X } from "lucide-react";
+import {
+  ChefHat,
+  Gift,
+  ArrowUpRight,
+  Check,
+  LoaderCircle,
+  X,
+} from "lucide-react";
 import { api } from "./api";
 import Landing from "./Landing";
 import Dashboard from "./Dashboard";
@@ -20,13 +28,13 @@ export function Logo({ light = false }) {
     <Link
       to="/"
       className={"logo " + (light ? "light" : "")}
-      aria-label="Vitrine, início"
+      aria-label="Ceia, início"
     >
       <span className="logo-symbol">
-        <Gift size={22} />
+        <ChefHat size={22} />
       </span>
       <span>
-        vitrine<span className="logo-sub">DE NATAL</span>
+        ceia<span className="logo-sub">DE NATAL</span>
       </span>
       <span className="brand-dot">✦</span>
     </Link>
@@ -50,14 +58,14 @@ function App() {
     [fatal, setFatal] = useState(""),
     [toast, setToast] = useState("");
   useEffect(() => {
-    const demo = localStorage.getItem("vitrine-demo-session") === "1";
+    const demo = localStorage.getItem("ceia-demo-session") === "1";
     Promise.all([
       demo
         ? Promise.resolve({
             user: {
               id: "demo",
-              name: "Ateliê Aurora Demo",
-              email: "demo@vitrinedenatal.local",
+              name: "Cozinha Demo",
+              email: "demo@ceia.local",
               role: "user",
               plan: "completo",
               emailVerified: true,
@@ -81,11 +89,11 @@ function App() {
   }, [toast]);
   const location = useLocation();
   const enterDemo = () => {
-    localStorage.setItem("vitrine-demo-session", "1");
+    localStorage.setItem("ceia-demo-session", "1");
     setUser({
       id: "demo",
-      name: "Ateliê Aurora Demo",
-      email: "demo@vitrinedenatal.local",
+      name: "Cozinha Demo",
+      email: "demo@ceia.local",
       role: "user",
       plan: "completo",
       emailVerified: true,
@@ -97,7 +105,7 @@ function App() {
   if (loading)
     return (
       <div className="loading">
-        <LoaderCircle className="spin" /> Preparando sua vitrine…
+        <LoaderCircle className="spin" /> Preparando sua ceia…
       </div>
     );
   if (fatal)
@@ -133,7 +141,7 @@ function App() {
           path="*"
           element={
             <div className="empty">
-              <h1>Essa página saiu da vitrine.</h1>
+              <h1>Essa página saiu do cardápio.</h1>
               <Button to="/">Voltar ao início</Button>
             </div>
           }
@@ -153,6 +161,7 @@ function App() {
 }
 function Auth({ mode }) {
   const { user, setUser, config, enterDemo } = useApp();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [success, setSuccess] = useState("");
@@ -201,7 +210,17 @@ function Auth({ mode }) {
       );
       if (result.user) {
         setUser(result.user);
-        localStorage.removeItem("vitrine-demo-session");
+        localStorage.removeItem("ceia-demo-session");
+        if (
+          signup &&
+          ["essencial", "completo"].includes(
+            new URLSearchParams(window.location.search).get("plano"),
+          )
+        )
+          navigate(
+            "/app/pacotes?plano=" +
+              new URLSearchParams(window.location.search).get("plano"),
+          );
       } else setSuccess(result.message);
     } catch (e) {
       setError(e.message);
@@ -221,7 +240,7 @@ function Auth({ mode }) {
             Grandes <em>possibilidades.</em>
           </h2>
           <p>
-            Sua campanha de Natal começa com um produto e um pouco de carinho. O
+            Sua ceia de Natal começa com uma receita e um pouco de carinho. O
             resto, a gente simplifica.
           </p>
         </div>
@@ -244,7 +263,7 @@ function Auth({ mode }) {
             {verify
               ? "Confirme seu e-mail."
               : signup
-                ? "Vamos abrir sua vitrine?"
+                ? "Vamos começar sua ceia?"
                 : forgot
                   ? "Esqueceu sua senha?"
                   : reset
@@ -258,16 +277,16 @@ function Auth({ mode }) {
           )}
           <p>
             {config.demoMode
-              ? "Esta é uma prévia para explorar o sistema. Suas campanhas e seu calendário ficam salvos neste navegador. O cadastro real será liberado quando o banco de dados estiver conectado."
+              ? "Esta é uma prévia para explorar o sistema. Suas receitas favoritas e sua lista de compras ficam salvas neste navegador. O cadastro real será liberado quando o banco de dados estiver conectado."
               : verify
-              ? "Entre na conta em que você solicitou o link e confirme seu e-mail para receber seus pacotes com segurança."
-              : signup
-                ? "Crie sua conta grátis e experimente 3 modelos de arte."
-                : forgot
-                  ? "Enviaremos um link para você recuperar o acesso."
-                  : reset
-                    ? "Use pelo menos 12 caracteres para proteger sua conta."
-                    : "Entre para continuar de onde parou."}
+                ? "Entre na conta em que você solicitou o link e confirme seu e-mail para receber seus pacotes com segurança."
+                : signup
+                  ? "Crie sua conta grátis e explore 5 receitas."
+                  : forgot
+                    ? "Enviaremos um link para você recuperar o acesso."
+                    : reset
+                      ? "Use pelo menos 12 caracteres para proteger sua conta."
+                      : "Entre para continuar de onde parou."}
           </p>
           {config.demoMode ? null : success ? (
             <div className="notice success" role="status">
@@ -348,7 +367,7 @@ function Auth({ mode }) {
                       ? "Enviar link de recuperação"
                       : reset
                         ? "Salvar nova senha"
-                        : "Entrar na minha vitrine"}
+                        : "Entrar na minha ceia"}
                 <ArrowUpRight size={18} />
               </Button>
               {forgot && !config.mailConfigured && (
@@ -359,19 +378,19 @@ function Auth({ mode }) {
               )}
             </form>
           )}
-          {!config.demoMode && <p className="auth-switch">
-            {signup ? "Já tem uma conta?" : "Ainda não tem conta?"}{" "}
-            <Link to={signup ? "/login" : "/cadastro"}>
-              {signup ? "Entrar" : "Criar conta grátis"}
-            </Link>
-          </p>}
+          {!config.demoMode && (
+            <p className="auth-switch">
+              {signup ? "Já tem uma conta?" : "Ainda não tem conta?"}{" "}
+              <Link to={signup ? "/login" : "/cadastro"}>
+                {signup ? "Entrar" : "Criar conta grátis"}
+              </Link>
+            </p>
+          )}
           <div className="trust-line">
             <Check size={14} /> Sem cartão para experimentar
           </div>
         </div>
-        <small className="auth-footer">
-          Vitrine · Feito para quem empreende.
-        </small>
+        <small className="auth-footer">Ceia · Feito para quem empreende.</small>
       </div>
     </main>
   );
@@ -397,15 +416,16 @@ function Legal({ privacy }) {
             <h2>Dados que usamos</h2>
             <p>
               Armazenamos nome, e-mail, senha protegida por hash, sessões,
-              campanhas, escolhas do calendário e registros de acesso e compra.
-              Usamos esses dados para entregar o serviço, proteger a conta e
-              cumprir obrigações legais. Não há pixels de anúncios ou análise
-              comportamental neste aplicativo.
+              receitas favoritas, itens da lista de compras e registros de
+              acesso e compra. Usamos esses dados para entregar o serviço,
+              proteger a conta e cumprir obrigações legais. Não há pixels de
+              anúncios ou análise comportamental neste aplicativo.
             </p>
             <h2>Inteligência artificial e pagamentos</h2>
             <p>
-              Quando você pede uma adaptação com IA, o nome da loja, produto,
-              preço, tom e objetivo são enviados ao Google Gemini, que pode
+              Quando você faz uma pergunta à IA, a pergunta, o histórico recente
+              da conversa, os nomes das receitas disponíveis e a receita de
+              referência escolhida são enviados ao Google Gemini, que pode
               processá-los fora do Brasil conforme suas condições. Não inclua
               dados pessoais de clientes. As compras são processadas pela
               Kiwify, em ambiente próprio; não recebemos dados de cartão. As
@@ -417,7 +437,7 @@ function Legal({ privacy }) {
               indevidas. Sessões expiram em 7 dias. Dados da conta permanecem
               enquanto a conta estiver ativa. Registros de compra e auditoria
               podem ser mantidos pelo prazo necessário para obrigações legais e
-              prevenção de fraude. Excluir a conta remove campanhas e
+              prevenção de fraude. Excluir a conta remove favoritos e
               preferências; não apaga registros financeiros de retenção
               obrigatória.
             </p>
@@ -433,12 +453,11 @@ function Legal({ privacy }) {
           <>
             <h2>O que você recebe</h2>
             <p>
-              Essencial: 12 modelos de artes, mensagens, calendário, calculadora
-              e campanhas salvas. Completo: 36 variações e até 20 adaptações de
-              texto por dia com IA, quando a integração estiver ativa. O acesso
-              dura 12 meses após a confirmação do pagamento, sem renovação
-              automática. Artes exportadas podem continuar sendo usadas no seu
-              próprio negócio.
+              Essencial: 50 receitas completas, favoritos e lista de compras.
+              Completo: todos esses recursos e até 20 perguntas por dia ao
+              assistente de IA, quando a integração estiver ativa. O acesso dura
+              12 meses após a confirmação do pagamento, sem renovação
+              automática.
             </p>
             <h2>Compra e acesso</h2>
             <p>
@@ -451,19 +470,17 @@ function Legal({ privacy }) {
             </p>
             <h2>Uso responsável e limitações</h2>
             <p>
-              Não há garantia de vendas, faturamento ou retorno financeiro. Você
-              deve revisar textos e confirmar preços, estoque, direitos sobre
-              imagens e prazos antes de publicar. A calculadora fornece uma
-              estimativa, não orientação contábil. Não envie mensagens não
-              solicitadas e respeite os pedidos para encerrar contato. A IA pode
-              cometer erros ou ficar temporariamente indisponível; os modelos
-              continuam funcionando.
+              Os tempos e rendimentos das receitas são estimativas. Confira
+              rótulos e contaminação cruzada se houver alergias; use um
+              termômetro culinário para verificar pontos seguros de carnes. A IA
+              pode cometer erros ou ficar temporariamente indisponível. Revise
+              substituições e instruções antes de preparar alimentos.
             </p>
             <h2>Licença</h2>
             <p>
-              Você pode editar e publicar as artes no seu próprio negócio. Não
-              pode revender o sistema ou os modelos como um pacote concorrente,
-              compartilhar credenciais nem usar o serviço para conteúdo ilegal.
+              Você pode usar as receitas para preparar alimentos em casa. Não
+              pode revender o sistema ou republicar o catálogo como um produto
+              concorrente, nem compartilhar credenciais.
             </p>
           </>
         )}
