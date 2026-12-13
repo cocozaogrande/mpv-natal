@@ -58,23 +58,7 @@ function App() {
     [fatal, setFatal] = useState(""),
     [toast, setToast] = useState("");
   useEffect(() => {
-    const demo = localStorage.getItem("ceia-demo-session") === "1";
-    const demoName = localStorage.getItem("ceia-demo-name") || "Cozinha Demo";
-    Promise.all([
-      demo
-        ? Promise.resolve({
-            user: {
-              id: "demo",
-              name: demoName,
-              email: "demo@ceia.local",
-              role: "user",
-              plan: "free",
-              emailVerified: true,
-            },
-          })
-        : api("/me"),
-      api("/config"),
-    ])
+    Promise.all([api("/me"), api("/config")])
       .then(([a, b]) => {
         setUser(a.user);
         setConfig(b);
