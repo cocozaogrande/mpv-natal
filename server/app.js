@@ -312,7 +312,7 @@ export function createApp() {
     try {
       await mail(
         req.user.email,
-        "Confirme seu e-mail • Vitrine de Natal",
+        "Confirme seu e-mail • Vitrine",
         `Confirme seu e-mail em até 24 horas: ${process.env.APP_ORIGIN}/verificar?token=${token}\nSe não foi você, ignore esta mensagem.`,
       );
     } catch {
@@ -372,7 +372,7 @@ export function createApp() {
         await smtp.sendMail({
           from: process.env.SMTP_FROM,
           to: u.email,
-          subject: "Redefina sua senha • Vitrine de Natal",
+          subject: "Redefina sua senha • Vitrine",
           text: `Use este link em até 30 minutos: ${link}\nSe não foi você, ignore este e-mail.`,
         });
       } catch {

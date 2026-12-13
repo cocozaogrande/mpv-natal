@@ -805,7 +805,7 @@ export default function Landing() {
           )}
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Vitrine de Natal.</span>
+          <span>© {new Date().getFullYear()} Vitrine.</span>
           <span>Feito com intenção. Para quem faz acontecer. ✦</span>
         </div>
       </footer>

@@ -1,6 +1,6 @@
-# Vitrine de Natal
+# Vitrine
 
-MVP completo de um estúdio de campanhas de Natal para pequenos lojistas brasileiros. Oferta proposta: Essencial R$ 27 e Completo R$ 47, pagamento único, 12 meses de acesso. A proposta é uma hipótese comercial pesquisada, não garantia de vendas.
+Produto digital Vitrine para pequenos lojistas brasileiros. Oferta proposta: Essencial R$ 27 e Completo R$ 47, pagamento único, 12 meses de acesso.
 
 ## O que está pronto
 

@@ -20,7 +20,7 @@ export function Logo({ light = false }) {
     <Link
       to="/"
       className={"logo " + (light ? "light" : "")}
-      aria-label="Vitrine de Natal, início"
+      aria-label="Vitrine, início"
     >
       <span className="logo-symbol">
         <Gift size={22} />
@@ -370,7 +370,7 @@ function Auth({ mode }) {
           </div>
         </div>
         <small className="auth-footer">
-          Vitrine de Natal · Feito para quem empreende.
+          Vitrine · Feito para quem empreende.
         </small>
       </div>
     </main>

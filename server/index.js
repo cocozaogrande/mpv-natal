@@ -5,7 +5,7 @@ await bootstrap();
 const app = createApp();
 const server = app.listen(Number(process.env.PORT || 3000), "0.0.0.0", () =>
   console.log(
-    `Vitrine de Natal disponível na porta ${process.env.PORT || 3000}. Credenciais iniciais em .data/admin-access.txt quando geradas automaticamente.`,
+    `Vitrine disponível na porta ${process.env.PORT || 3000}. Credenciais iniciais em .data/admin-access.txt quando geradas automaticamente.`,
   ),
 );
 const cleanup = setInterval(() => {
