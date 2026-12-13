@@ -3,7 +3,7 @@ const demoUser = {
   name: "Cozinha Demo",
   email: "teste@ceia.local",
   role: "user",
-  plan: "completo",
+  plan: "free",
   emailVerified: true,
 };
 function demoApi(path, options = {}) {
