@@ -1,10 +1,10 @@
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-const temp = mkdtempSync(path.join(tmpdir(), "vitrine-browser-"));
+const temp = mkdtempSync(path.join(tmpdir(), "ceia-browser-"));
 mkdirSync("work", { recursive: true });
 const base = "http://127.0.0.1:3002";
 const child = spawn(process.execPath, ["server/index.js"], {
@@ -20,12 +20,13 @@ const child = spawn(process.execPath, ["server/index.js"], {
   stdio: "pipe",
 });
 let browser;
+let demoChild;
 try {
-  for (let i = 0; i < 50; i++) {
+  for (let attempt = 0; attempt < 60; attempt++) {
     try {
       if ((await fetch(base + "/api/health")).ok) break;
     } catch {}
-    await new Promise((r) => setTimeout(r, 100));
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
   browser = await chromium.launch({
     headless: true,
@@ -34,35 +35,19 @@ try {
       : { executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium" }),
     args: ["--no-sandbox"],
   });
-  const context = await browser.newContext({
-    viewport: { width: 1440, height: 1000 },
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
   });
-  const page = await context.newPage();
   const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(base);
-  await page.getByRole("heading", { name: /Sua próxima/ }).waitFor();
-  await page.evaluate(async () => {
-    for (const img of document.images) {
-      img.loading = "eager";
-    }
-    await Promise.all(
-      [...document.images].map((i) => i.decode().catch(() => {})),
-    );
-  });
+  await page.getByRole("heading", { name: /Uma mesa/ }).waitFor();
   await page.screenshot({ path: "work/landing-desktop.png", fullPage: true });
-  await page.getByRole("button", { name: "Direto", exact: true }).click();
-  assert.match(
-    await page.locator(".chat-bubble").innerText(),
-    /Procurando um presente/,
-  );
-  await page
-    .getByRole("button", { name: "Preciso pagar uma mensalidade?" })
-    .click();
+  await page.getByRole("button", { name: "É uma assinatura?" }).click();
   assert.equal(
     await page
-      .getByRole("button", { name: "Preciso pagar uma mensalidade?" })
+      .getByRole("button", { name: "É uma assinatura?" })
       .getAttribute("aria-expanded"),
     "true",
   );
@@ -72,7 +57,7 @@ try {
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth + 1,
       ),
-      "No landing overflow at " + width,
+      `landing overflow at ${width}`,
     );
     if (width === 390)
       await page.screenshot({
@@ -80,7 +65,7 @@ try {
         fullPage: true,
       });
   }
-  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + "/login");
   await page
     .getByLabel("E-mail", { exact: true })
@@ -88,122 +73,148 @@ try {
   await page
     .getByLabel("Senha", { exact: true })
     .fill("Browser-test-password-123!");
-  await page.getByRole("button", { name: "Entrar na minha vitrine" }).click();
+  await page.getByRole("button", { name: "Entrar na minha ceia" }).click();
   await page.waitForURL("**/app");
   await page
-    .getByRole("heading", { name: /Vamos criar algo bonito/ })
+    .getByRole("heading", { name: /Vamos cozinhar algo especial/ })
     .waitFor();
   await page.screenshot({ path: "work/dashboard-desktop.png", fullPage: true });
-  await page.goto(base + "/app/artes");
-  await page.getByLabel("Nome da sua loja").fill("Ateliê Aurora");
-  await page.getByLabel("Produto ou oferta").fill("Kit de autocuidado");
-  await page.getByLabel("Preço (R$)").fill("59.90");
+  await page.goto(base + "/app/receitas");
+  await page.getByText("50 receitas encontradas").waitFor();
+  await page.getByRole("button", { name: "Sobremesas", exact: true }).click();
+  await page.getByText("15 receitas encontradas").waitFor();
+  await page.getByRole("button", { name: "Todas", exact: true }).click();
   await page
-    .getByRole("button", { name: "Baixar minha arte em PNG" })
-    .waitFor();
-  const [file] = await Promise.all([
-    page.waitForEvent("download"),
-    page.getByRole("button", { name: "Baixar minha arte em PNG" }).click(),
-  ]);
-  assert.match(file.suggestedFilename(), /\.png$/);
-  await file.saveAs("work/exported-art.png");
-  await page
-    .getByRole("button", { name: "Salvar campanha", exact: true })
+    .getByRole("link", { name: /Bruschetta de tomate e manjericão/ })
     .click();
+  await page.waitForURL("**/app/receitas/01");
+  await page.locator(".recipe-ingredients li").first().waitFor();
+  await page
+    .getByRole("heading", { name: "Bruschetta de tomate e manjericão" })
+    .waitFor();
+  assert.equal(await page.locator(".recipe-ingredients li").count(), 6);
+  await page.getByRole("link", { name: "Perguntar ao assistente" }).click();
+  assert.equal(
+    await page.getByLabel("Receita de referência (opcional)").inputValue(),
+    "01",
+  );
+  await page.goto(base + "/app/receitas/01");
+  await page.getByRole("button", { name: "Adicionar à lista" }).click();
   await page
     .getByRole("status")
-    .filter({ hasText: "Campanha salva" })
+    .getByText("Receita adicionada à lista de compras.")
     .waitFor();
-  await page.screenshot({ path: "work/studio-desktop.png", fullPage: true });
-  await page.goto(base + "/app/campanhas");
+  await page.getByRole("button", { name: "Favoritar", exact: true }).click();
   await page
-    .getByRole("heading", { name: "Kit de autocuidado", exact: true })
+    .getByRole("status")
+    .getByText("Receita salva nas favoritas.")
     .waitFor();
-  await page.goto(base + "/app/textos");
-  await page.getByRole("button", { name: "Criar meus textos" }).click();
-  await page.getByRole("heading", { name: "Mensagem para WhatsApp" }).waitFor();
-  await page.getByLabel("Personalizar com IA").check();
-  await page.getByRole("button", { name: "Criar meus textos" }).click();
+  await page.goto(base + "/app/compras");
   await page
-    .getByText("A IA ainda não foi ativada.", { exact: false })
+    .getByRole("heading", { name: "Bruschetta de tomate e manjericão" })
     .waitFor();
-  await page.goto(base + "/app/calendario");
   await Promise.all([
     page.waitForResponse(
-      (r) =>
-        r.url().includes("/api/checklist/12") && r.request().method() === "PUT",
+      (response) =>
+        response.url().endsWith("/api/shopping-check") &&
+        response.request().method() === "PUT" &&
+        response.ok(),
     ),
-    page.locator(".calendar-card input").first().check(),
+    page.locator(".shopping-group input[type=checkbox]").first().check(),
   ]);
   await page.reload();
-  await page.getByText("1 de 13 ações concluídas").waitFor();
-  await page.goto(base + "/app/calculadora");
-  await page.getByLabel("Preço de venda (R$)").fill("10");
-  assert.ok(await page.locator(".margin-result.negative").count());
-  await page.goto(base + "/app/admin");
-  await page
-    .getByRole("heading", { name: "Inteligência artificial", exact: true })
-    .waitFor();
-  await page.getByRole("button", { name: "Salvar configurações" }).click();
-  await page
-    .getByRole("status")
-    .filter({ hasText: "Configurações salvas" })
-    .waitFor();
-  for (const route of [
-    "",
-    "artes",
-    "textos",
-    "calendario",
-    "calculadora",
-    "campanhas",
-    "pacotes",
-    "conta",
-    "admin",
-  ]) {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(base + "/app/" + route);
-    await page.waitForSelector(".app-heading");
-    assert.ok(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth + 1,
-      ),
-      "No dashboard overflow at " + route,
-    );
-    if (route === "")
-      await page.screenshot({
-        path: "work/dashboard-mobile.png",
-        fullPage: true,
-      });
-  }
-  await page.getByRole("button", { name: "Abrir navegação" }).click();
-  await page.getByRole("button", { name: "Sair da conta" }).click();
-  await page.waitForURL("**/login");
-  await page.goto(base + "/cadastro");
-  await page.getByLabel("Seu nome").fill("Cliente teste");
-  await page
-    .getByLabel("E-mail", { exact: true })
-    .fill("cliente@browser.example");
-  await page.getByLabel("Senha", { exact: true }).fill("Cliente-password-123!");
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Criar minha conta grátis" }).click();
-  await page.waitForURL("**/app");
-  await page
-    .getByRole("heading", { name: /Vamos criar algo bonito, Cliente/ })
-    .waitFor();
-  await page.goto(base + "/app/artes");
-  await page.locator(".template-picker button").first().waitFor();
-  assert.equal(await page.locator(".template-picker button").count(), 3);
-  await page.getByRole("button", { name: "Liberar campanhas salvas" }).click();
-  await page.waitForURL("**/app/pacotes");
-  await page.goto(base + "/app/admin");
-  await page.getByRole("heading", { name: "Área restrita" }).waitFor();
-  assert.deepEqual(errors, []);
-  console.log(
-    "Browser checks passed: landing, 4 widths, login, registration, PNG export, campaigns, text fallback, calendar persistence, margin, admin settings, 9 mobile routes and access protection.",
+  await page.locator(".shopping-group input[type=checkbox]").first().waitFor();
+  await page.waitForFunction(
+    () => document.querySelector(".shopping-group input[type=checkbox]")?.checked,
   );
+  assert.equal(
+    await page
+      .locator(".shopping-group input[type=checkbox]")
+      .first()
+      .isChecked(),
+    true,
+  );
+  await page.goto(base + "/app/favoritos");
+  await page.locator(".recipe-card").first().waitFor();
+  assert.equal(await page.locator(".recipe-card").count(), 1);
+  await page.goto(base + "/app/ia");
+  await page.getByRole("heading", { name: /Pergunte. Adapte./ }).waitFor();
+  assert.equal(
+    await page
+      .getByRole("button", { name: "Perguntar ao assistente" })
+      .isDisabled(),
+    true,
+  );
+  await page.screenshot({ path: "work/assistant-desktop.png", fullPage: true });
+  await page.goto(base + "/app/admin");
+  await page
+    .getByRole("button", { name: "Testar conexão com Gemini" })
+    .waitFor();
+  assert.equal(
+    await page
+      .getByRole("button", { name: "Testar conexão com Gemini" })
+      .isDisabled(),
+    true,
+  );
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto(base + "/app/receitas");
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+    "catalog mobile overflow",
+  );
+  await page.screenshot({ path: "work/catalog-mobile.png", fullPage: true });
+  const buyer = await browser.newPage({
+    viewport: { width: 390, height: 850 },
+    reducedMotion: "reduce",
+  });
+  await buyer.goto(base + "/cadastro?plano=essencial");
+  await buyer.getByPlaceholder("Como podemos te chamar?").fill("Pessoa Teste");
+  await buyer
+    .getByLabel("E-mail", { exact: true })
+    .fill("pessoa@browser.example");
+  await buyer
+    .getByLabel("Senha", { exact: true })
+    .fill("Pessoa-test-password-123!");
+  await buyer.locator('input[type="checkbox"]').check();
+  await buyer.getByRole("button", { name: "Criar minha conta grátis" }).click();
+  await buyer.waitForURL("**/app/pacotes?plano=essencial");
+  await buyer.goto(base + "/app/receitas");
+  await buyer.getByText("5 receitas encontradas").waitFor();
+  await buyer.close();
+  demoChild = spawn(process.execPath, ["server/index.js"], {
+    env: {
+      ...process.env,
+      VERCEL: "1",
+      DATA_DIR: temp + "-demo",
+      PORT: "3003",
+      NODE_ENV: "test",
+    },
+    stdio: "pipe",
+  });
+  const demoBase = "http://127.0.0.1:3003";
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try {
+      if ((await fetch(demoBase + "/api/health")).ok) break;
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  const demoPage = await browser.newPage();
+  await demoPage.goto(demoBase + "/cadastro");
+  await demoPage
+    .getByRole("button", { name: "Entrar na demonstração completa" })
+    .click();
+  await demoPage.waitForURL("**/app");
+  await demoPage.goto(demoBase + "/app/receitas");
+  await demoPage.getByText("50 receitas encontradas").waitFor();
+  await demoPage.close();
+  assert.deepEqual(errors, []);
+  console.log("Browser flows passed. Screenshots in work/.");
 } finally {
   await browser?.close();
   child.kill("SIGTERM");
-  await new Promise((r) => child.on("exit", r));
+  demoChild?.kill("SIGTERM");
   rmSync(temp, { recursive: true, force: true });
+  rmSync(temp + "-demo", { recursive: true, force: true });
 }

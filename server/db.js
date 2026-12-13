@@ -12,7 +12,7 @@ import {
 import { promisify } from "node:util";
 process.umask(0o077);
 export const dataDir = path.resolve(
-  process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/vitrine-data" : ".data"),
+  process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/ceia-data" : ".data"),
 );
 mkdirSync(dataDir, { recursive: true, mode: 0o700 });
 export const db = new DatabaseSync(path.join(dataDir, "app.db"));
@@ -27,6 +27,8 @@ CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,email TEXT NOT NULL,plan T
 CREATE TABLE IF NOT EXISTS grants(user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,plan TEXT NOT NULL,expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS usage(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,day TEXT NOT NULL,count INTEGER NOT NULL,PRIMARY KEY(user_id,day));
 CREATE TABLE IF NOT EXISTS checklist(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,day TEXT NOT NULL,PRIMARY KEY(user_id,day));
+CREATE TABLE IF NOT EXISTS recipe_state(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,recipe_id TEXT NOT NULL,favorite INTEGER NOT NULL DEFAULT 0,in_menu INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(user_id,recipe_id));
+CREATE TABLE IF NOT EXISTS shopping_checks(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,item_key TEXT NOT NULL,PRIMARY KEY(user_id,item_key));
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,actor TEXT NOT NULL,event TEXT NOT NULL,created INTEGER NOT NULL);
 `);
 if (
