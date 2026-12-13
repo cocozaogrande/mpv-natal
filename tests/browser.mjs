@@ -87,6 +87,8 @@ try {
   await page
     .getByRole("link", { name: /Bruschetta de tomate e manjericão/ })
     .click();
+  await page.waitForURL("**/app/receitas/01");
+  await page.locator(".recipe-ingredients li").first().waitFor();
   await page
     .getByRole("heading", { name: "Bruschetta de tomate e manjericão" })
     .waitFor();
