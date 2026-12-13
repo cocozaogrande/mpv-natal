@@ -34,7 +34,7 @@ export function Pricing({ onBuy }) {
           <h3>{plan.name}</h3>
           <p>{plan.description}</p>
           <div className="price">
-            <sup>R$</sup>{plan.price}<span>,00<small>pagamento único</small></span>
+            <sup>R$</sup>{Math.floor(plan.price)}<span>,{Math.round((plan.price % 1) * 100).toString().padStart(2, "0")}<small>pagamento único</small></span>
           </div>
           <ul>
             {plan.features.map((item) => <li key={item}><Check size={16} />{item}</li>)}
