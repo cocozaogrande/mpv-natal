@@ -68,7 +68,7 @@ function App() {
               name: demoName,
               email: "demo@ceia.local",
               role: "user",
-              plan: "completo",
+              plan: "free",
               emailVerified: true,
             },
           })
