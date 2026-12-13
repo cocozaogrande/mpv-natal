@@ -134,28 +134,7 @@ function App() {
             <Route
               key={p}
               path={"/" + p}
-              element={
-                user && ["login", "cadastro"].includes(p) ? (
-                  <Navigate
-                    to={
-                      p === "cadastro" &&
-                      ["essencial", "completo"].includes(
-                        new URLSearchParams(window.location.search).get(
-                          "plano",
-                        ),
-                      )
-                        ? "/app/pacotes?plano=" +
-                          new URLSearchParams(window.location.search).get(
-                            "plano",
-                          )
-                        : "/app"
-                    }
-                    replace
-                  />
-                ) : (
-                  <Auth mode={p} />
-                )
-              }
+              element={<Auth mode={p} />}
             />
           ),
         )}
@@ -472,13 +451,10 @@ function Legal({ privacy }) {
             </p>
             <h2>Inteligência artificial e pagamentos</h2>
             <p>
-              Quando você faz uma pergunta à IA, a pergunta, o histórico recente
-              da conversa, os nomes das receitas disponíveis e a receita de
-              referência escolhida são enviados ao Google Gemini, que pode
-              processá-los fora do Brasil conforme suas condições. Não inclua
-              dados pessoais de clientes. As compras são processadas pela
-              Kiwify, em ambiente próprio; não recebemos dados de cartão. As
-              fontes são servidas pelo próprio aplicativo.
+              Quando você faz uma pergunta à assistente, usamos apenas o
+              contexto necessário para gerar a resposta. Evite incluir dados
+              pessoais de terceiros. O pagamento acontece em ambiente seguro de
+              checkout; não armazenamos dados completos do seu cartão.
             </p>
             <h2>Cookies e retenção</h2>
             <p>
@@ -502,20 +478,16 @@ function Legal({ privacy }) {
           <>
             <h2>O que você recebe</h2>
             <p>
-              Essencial: 50 receitas completas, favoritos e lista de compras.
-              Completo: todos esses recursos e até 20 perguntas por dia ao
-              assistente de IA, quando a integração estiver ativa. O acesso dura
-              12 meses após a confirmação do pagamento, sem renovação
-              automática.
+              Você recebe 50 receitas completas, favoritos, lista de compras e
+              a assistente de cozinha. O acesso dura 12 meses após a confirmação
+              do pagamento, sem renovação automática.
             </p>
             <h2>Compra e acesso</h2>
             <p>
-              O pagamento ocorre na Kiwify. Use no checkout o mesmo e-mail da
-              sua conta para que o acesso seja liberado automaticamente, após
-              confirmar a propriedade do e-mail após a confirmação. Reembolso ou
+              O pagamento é único. Use no checkout o mesmo e-mail da sua conta
+              para que o acesso seja liberado após a confirmação. Reembolso ou
               contestação revogam o acesso daquele pedido. Você pode exercer o
-              direito de arrependimento em até 7 dias da compra pelos canais da
-              Kiwify ou do vendedor.
+              direito de arrependimento em até 7 dias da compra pelo suporte.
             </p>
             <h2>Uso responsável e limitações</h2>
             <p>
