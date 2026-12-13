@@ -2155,6 +2155,13 @@ form .btn {
   letter-spacing: 0.13em;
   color: #a49178;
 }
+.section-subhead > div > small {
+  display: block;
+  margin-top: 6px;
+  color: #a49178;
+  font-size: 8px;
+  letter-spacing: 0.13em;
+}
 .tool-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2655,6 +2662,210 @@ form .btn {
 }
 .sidebar-overlay {
   display: none;
+}
+.welcome-banner {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  min-height: 250px;
+  margin-bottom: 27px;
+  overflow: hidden;
+  border-radius: 12px;
+  position: relative;
+  isolation: isolate;
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 34px #49271a0c;
+  animation: dashboard-arrive 0.65s var(--ease) both;
+}
+.welcome-copy {
+  padding: clamp(28px, 4vw, 56px);
+  position: relative;
+  z-index: 1;
+  align-self: center;
+}
+.welcome-copy .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.welcome-copy h1 {
+  font-size: clamp(29px, 3vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.055em;
+  margin: 17px 0 12px;
+}
+.welcome-copy h1 em {
+  color: var(--red);
+  font-family: var(--serif);
+  font-weight: 400;
+}
+.welcome-copy > p:last-child {
+  color: var(--muted);
+  max-width: 440px;
+  font-size: 12px;
+  line-height: 1.85;
+}
+.welcome-banner > img {
+  width: 100%;
+  height: 100%;
+  min-height: 250px;
+  object-fit: cover;
+  object-position: center 55%;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 22%);
+  animation: photo-arrive 1s var(--ease) both;
+}
+.dashboard-banner {
+  animation: dashboard-arrive 0.75s 0.1s var(--ease) both;
+}
+.purchase-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 950px;
+  margin: 16px 0 34px;
+}
+.purchase-card {
+  min-width: 0;
+  position: relative;
+  padding: 25px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fffdf8;
+  box-shadow: 0 12px 28px #49271a09;
+  animation: dashboard-arrive 0.65s var(--ease) both;
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    border-color 0.25s;
+}
+.purchase-card:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.purchase-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 38px #49271a18;
+  border-color: #d3aa82;
+}
+.purchase-featured {
+  background: linear-gradient(145deg, #fffdf8 35%, #f6e8dc);
+  border-color: #d8bba1;
+}
+.purchase-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f5e9df;
+  display: grid;
+  place-items: center;
+  color: var(--red);
+  margin-bottom: 17px;
+}
+.purchase-icon svg {
+  width: 19px;
+}
+.purchase-badge {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  border-radius: 30px;
+  color: #fff;
+  background: var(--green);
+  padding: 7px 11px;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+.purchase-card .eyebrow {
+  margin-bottom: 5px;
+}
+.purchase-card h3 {
+  font: 500 24px/1.2 var(--serif);
+  margin: 5px 0 7px;
+}
+.purchase-card > p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+  min-height: 38px;
+}
+.purchase-price {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 16px 0;
+  color: var(--ink);
+  font-size: 37px;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+}
+.purchase-price > span {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.purchase-price small {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.purchase-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 21px;
+  display: grid;
+  gap: 9px;
+}
+.purchase-card li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.purchase-card li svg {
+  color: var(--green);
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+.purchase-card .btn {
+  width: 100%;
+  justify-content: center;
+  gap: 8px;
+  min-height: 45px;
+}
+.purchase-card .btn:disabled {
+  cursor: not-allowed;
+  filter: saturate(0.45);
+  opacity: 0.78;
+  transform: none;
+}
+.purchase-note {
+  display: block;
+  text-align: center;
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+@keyframes dashboard-arrive {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes photo-arrive {
+  from {
+    opacity: 0.5;
+    scale: 1.06;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
 }
 @keyframes enter {
   from {
@@ -4110,6 +4321,12 @@ form .btn {
     animation: none !important;
     transition: none !important;
   }
+  .welcome-banner,
+  .welcome-banner > img,
+  .dashboard-banner,
+  .purchase-card {
+    animation: none !important;
+  }
   .reveal,
   .word {
     opacity: 1;
@@ -4177,6 +4394,31 @@ input::placeholder {
   color: #f0d1bd;
 }
 @media (max-width: 700px) {
+  .welcome-banner {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .welcome-copy {
+    padding: 25px 23px 10px;
+  }
+  .welcome-copy h1 {
+    font-size: 30px;
+  }
+  .welcome-copy > p:last-child {
+    font-size: 11px;
+  }
+  .welcome-banner > img {
+    min-height: 190px;
+    height: 190px;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 18%);
+  }
+  .purchase-options {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .purchase-card {
+    padding: 21px;
+  }
   .sidebar {
     visibility: hidden;
   }
@@ -4823,6 +5065,31 @@ input::placeholder {
   }
 }
 @media (max-width: 700px) {
+  .welcome-banner {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .welcome-copy {
+    padding: 25px 23px 10px;
+  }
+  .welcome-copy h1 {
+    font-size: 30px;
+  }
+  .welcome-copy > p:last-child {
+    font-size: 11px;
+  }
+  .welcome-banner > img {
+    min-height: 190px;
+    height: 190px;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 18%);
+  }
+  .purchase-options {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .purchase-card {
+    padding: 21px;
+  }
   .hero-food {
     height: 195px;
   }
@@ -4925,23 +5192,21 @@ input::placeholder {
   width: 100%;
   border-radius: 6px;
   margin: 13px 0 20px;
-  background-image: url("/assets/ceia-categorias.webp");
-  background-size: 200% 200%;
+  background-size: cover;
   background-repeat: no-repeat;
+  background-position: center;
 }
 .showcase-01 {
-  background-position: left top;
+  background-position: center 54%;
 }
 .showcase-02 {
-  background-image: url("/assets/ceia-prato.webp");
-  background-size: cover;
   background-position: center;
 }
 .showcase-03 {
-  background-position: right top;
+  background-position: center 58%;
 }
 .showcase-04 {
-  background-position: left bottom;
+  background-position: center 55%;
 }
 @media (max-width: 700px) {
   .recipe-showcase-card {

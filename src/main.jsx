@@ -58,16 +58,20 @@ function App() {
     [fatal, setFatal] = useState(""),
     [toast, setToast] = useState("");
   useEffect(() => {
-    const demo = localStorage.getItem("ceia-demo-session") === "1";
+    const productionPreview =
+      import.meta.env.PROD && window.location.hostname.endsWith(".vercel.app");
+    const demo =
+      localStorage.getItem("ceia-demo-session") === "1" || productionPreview;
+    const demoName = localStorage.getItem("ceia-demo-name") || "Cozinha Demo";
     Promise.all([
       demo
         ? Promise.resolve({
             user: {
               id: "demo",
-              name: "Cozinha Demo",
+              name: demoName,
               email: "demo@ceia.local",
               role: "user",
-              plan: "completo",
+              plan: productionPreview ? "free" : "completo",
               emailVerified: true,
             },
           })
@@ -88,16 +92,18 @@ function App() {
     }
   }, [toast]);
   const location = useLocation();
-  const enterDemo = () => {
+  const enterDemo = (nextPath = "/app") => {
     localStorage.setItem("ceia-demo-session", "1");
     setUser({
       id: "demo",
-      name: "Cozinha Demo",
+      name: localStorage.getItem("ceia-demo-name") || "Cozinha Demo",
       email: "demo@ceia.local",
       role: "user",
-      plan: "completo",
+      plan: "free",
       emailVerified: true,
     });
+    if (window.location.pathname + window.location.search !== nextPath)
+      navigate(nextPath, { replace: true });
   };
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -128,12 +134,46 @@ function App() {
         <Route path="/" element={<Landing />} />
         {["login", "cadastro", "recuperar", "redefinir", "verificar"].map(
           (p) => (
-            <Route key={p} path={"/" + p} element={<Auth mode={p} />} />
+            <Route
+              key={p}
+              path={"/" + p}
+              element={
+                user && ["login", "cadastro"].includes(p) ? (
+                  <Navigate
+                    to={
+                      p === "cadastro" &&
+                      ["essencial", "completo"].includes(
+                        new URLSearchParams(window.location.search).get(
+                          "plano",
+                        ),
+                      )
+                        ? "/app/pacotes?plano=" +
+                          new URLSearchParams(window.location.search).get(
+                            "plano",
+                          )
+                        : "/app"
+                    }
+                    replace
+                  />
+                ) : (
+                  <Auth mode={p} />
+                )
+              }
+            />
           ),
         )}
         <Route
           path="/app/*"
-          element={user ? <Dashboard /> : <Navigate to="/login" replace />}
+          element={
+            user ||
+            config.demoMode ||
+            (import.meta.env.PROD &&
+              window.location.hostname.endsWith(".vercel.app")) ? (
+              <Dashboard />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
         />
         <Route path="/privacidade" element={<Legal privacy />} />
         <Route path="/termos" element={<Legal />} />
@@ -169,12 +209,14 @@ function Auth({ mode }) {
     setError("");
     setSuccess("");
   }, [mode]);
-  if (user && ["login", "cadastro"].includes(mode))
-    return <Navigate to="/app" replace />;
   const signup = mode === "cadastro",
     forgot = mode === "recuperar",
     reset = mode === "redefinir",
     verify = mode === "verificar";
+  const demoPreview =
+    config.demoMode ||
+    window.location.hostname === "mpv-natal.vercel.app" ||
+    (import.meta.env.PROD && window.location.hostname.endsWith(".vercel.app"));
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -210,17 +252,22 @@ function Auth({ mode }) {
       );
       if (result.user) {
         setUser(result.user);
-        localStorage.removeItem("ceia-demo-session");
-        if (
-          signup &&
-          ["essencial", "completo"].includes(
-            new URLSearchParams(window.location.search).get("plano"),
-          )
-        )
-          navigate(
-            "/app/pacotes?plano=" +
-              new URLSearchParams(window.location.search).get("plano"),
-          );
+        if (demoPreview) {
+          localStorage.setItem("ceia-demo-session", "1");
+          localStorage.setItem("ceia-demo-name", result.user.name);
+        } else {
+          localStorage.removeItem("ceia-demo-session");
+          localStorage.removeItem("ceia-demo-name");
+        }
+        const requestedPlan = new URLSearchParams(window.location.search).get(
+          "plano",
+        );
+        navigate(
+          signup && ["essencial", "completo"].includes(requestedPlan)
+            ? "/app/pacotes?plano=" + requestedPlan
+            : "/app",
+          { replace: true },
+        );
       } else setSuccess(result.message);
     } catch (e) {
       setError(e.message);
@@ -245,10 +292,10 @@ function Auth({ mode }) {
           </p>
         </div>
         <img
-          src="/assets/christmas-gifts.png"
-          alt="Presentes com laços de Natal"
+          src="/assets/recipes/category-01.webp"
+          alt="Lombo natalino assado com ervas e frutas"
         />
-        <small>Artes, mensagens e organização em um só lugar.</small>
+        <small>50 receitas, planejamento e ajuda na cozinha.</small>
       </div>
       <div className="auth-content">
         <Link className="text-link back" to="/">
@@ -270,13 +317,25 @@ function Auth({ mode }) {
                     ? "Uma senha nova."
                     : "Bom ter você de volta."}
           </h1>
-          {config.demoMode && (
-            <Button className="secondary" onClick={enterDemo}>
+          {demoPreview && (
+            <Button
+              className="secondary"
+              onClick={() =>
+                enterDemo(
+                  ["essencial", "completo"].includes(
+                    new URLSearchParams(window.location.search).get("plano"),
+                  )
+                    ? "/app/pacotes?plano=" +
+                        new URLSearchParams(window.location.search).get("plano")
+                    : "/app",
+                )
+              }
+            >
               Entrar na demonstração completa
             </Button>
           )}
           <p>
-            {config.demoMode
+            {demoPreview
               ? "Esta é uma prévia para explorar o sistema. Suas receitas favoritas e sua lista de compras ficam salvas neste navegador. O cadastro real será liberado quando o banco de dados estiver conectado."
               : verify
                 ? "Entre na conta em que você solicitou o link e confirme seu e-mail para receber seus pacotes com segurança."
@@ -288,7 +347,7 @@ function Auth({ mode }) {
                       ? "Use pelo menos 12 caracteres para proteger sua conta."
                       : "Entre para continuar de onde parou."}
           </p>
-          {config.demoMode ? null : success ? (
+          {demoPreview ? null : success ? (
             <div className="notice success" role="status">
               {success}
               <Link to="/login">Ir para o login →</Link>
@@ -378,7 +437,7 @@ function Auth({ mode }) {
               )}
             </form>
           )}
-          {!config.demoMode && (
+          {!demoPreview && (
             <p className="auth-switch">
               {signup ? "Já tem uma conta?" : "Ainda não tem conta?"}{" "}
               <Link to={signup ? "/login" : "/cadastro"}>

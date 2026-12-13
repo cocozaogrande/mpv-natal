@@ -457,6 +457,17 @@ export default function Landing() {
                   className={`showcase-photo showcase-${n}`}
                   role="img"
                   aria-label={`Foto ilustrativa de ${category.toLowerCase()}`}
+                  style={{
+                    backgroundImage: `url(/assets/recipes/category-${
+                      category === "Entradas"
+                        ? "00"
+                        : category === "Principais"
+                          ? "01"
+                          : category === "Acompanhamentos"
+                            ? "02"
+                            : "03"
+                    }.webp)`,
+                  }}
                 />
                 <small>{category.toUpperCase()}</small>
                 <h3>{title}</h3>

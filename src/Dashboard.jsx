@@ -25,7 +25,7 @@ import {
   Users,
   Search,
   Printer,
-  ChevronLeft,
+  LockKeyhole,
 } from "lucide-react";
 import { Logo, Button, useApp } from "./main";
 import { Pricing } from "./Landing";
@@ -75,7 +75,7 @@ export default function Dashboard() {
     navigate = useNavigate();
   const page = location.pathname.split("/")[2] || "";
   const recipeId = location.pathname.split("/")[3];
-  const paid = user.plan !== "free";
+  const paid = !config.demoMode && user.plan !== "free";
   const [catalog, setCatalog] = useState(null),
     [saved, setSaved] = useState([]),
     [checked, setChecked] = useState([]),
@@ -167,6 +167,10 @@ export default function Dashboard() {
   }
   async function buy(plan) {
     try {
+      if (config.demoMode) {
+        notify("Os links de compra serão ativados assim que forem enviados.");
+        return;
+      }
       const response = await api("/checkout", {
         method: "POST",
         body: { plan },
@@ -364,38 +368,41 @@ export default function Dashboard() {
             <>
               {page === "" && (
                 <>
-                  <div className="app-heading">
-                    <div>
-                      <p className="eyebrow">SUA CEIA COMEÇA AQUI</p>
+                  <div className="welcome-banner">
+                    <div className="welcome-copy">
+                      <span className="eyebrow">
+                        <Sparkles size={15} /> BEM-VINDA(O) À SUA COZINHA DE
+                        NATAL
+                      </span>
                       <h1>
-                        Vamos cozinhar algo especial, {user.name.split(" ")[0]}?
+                        Oi, {user.name.split(" ")[0]}!<br />
+                        <em>Vamos deixar essa ceia inesquecível?</em>
                       </h1>
                       <p>
-                        Encontre a próxima receita e deixe a lista de compras
-                        tomar forma.
+                        Receitas testadas, ingredientes organizados e inspiração
+                        para cada momento ao redor da mesa.
                       </p>
                     </div>
-                    <Button to="/app/receitas">
-                      <Plus size={18} /> Explorar receitas
-                    </Button>
+                    <img
+                      src="/assets/recipes/category-01.webp"
+                      alt="Lombo de Natal dourado com ervas e frutas"
+                      fetchPriority="high"
+                    />
                   </div>
                   <div className="dashboard-banner">
                     <div>
                       <span className="pill">UM NATAL COM SEU JEITO</span>
                       <h2>
-                        Todo momento
-                        <br />
-                        bom começa
-                        <br />
-                        em volta da <em>mesa.</em>
+                        Todo momento bom começa em volta da <em>mesa.</em>
                       </h2>
                       <Button to="/app/receitas" className="cream-btn">
                         Escolher minha receita <ArrowUpRight size={18} />
                       </Button>
                     </div>
                     <img
-                      src="/assets/ceia-prato.webp"
-                      alt="Prato natalino com peru assado e batatas"
+                      src="/assets/recipes/category-03.webp"
+                      alt="Sobremesa natalina em camadas com frutas"
+                      loading="lazy"
                     />
                   </div>
                   <div className="stat-grid">
@@ -420,6 +427,67 @@ export default function Dashboard() {
                         <small>receitas selecionadas</small>
                       </strong>
                     </div>
+                  </div>
+                  <div className="section-subhead">
+                    <div>
+                      <h2>Escolha como quer aproveitar</h2>
+                      <small>OPÇÕES DE ACESSO</small>
+                    </div>
+                  </div>
+                  <div className="purchase-options">
+                    {config.plans.slice(0, 2).map((plan, index) => (
+                      <article
+                        className={`purchase-card ${index ? "purchase-featured" : ""}`}
+                        key={plan.id}
+                      >
+                        <span className="purchase-icon">
+                          {index ? <Sparkles /> : <BookOpen />}
+                        </span>
+                        {index === 1 && (
+                          <span className="purchase-badge">RECEITAS + IA</span>
+                        )}
+                        <p className="eyebrow">
+                          {index ? "CEIA COMPLETA" : "PARA COMEÇAR"}
+                        </p>
+                        <h3>{plan.name}</h3>
+                        <p>{plan.description}</p>
+                        <div className="purchase-price">
+                          <span>R$</span> {plan.price}
+                          <small>,00 · pagamento único</small>
+                        </div>
+                        <ul>
+                          {plan.features.slice(0, 3).map((item) => (
+                            <li key={item}>
+                              <Check size={15} />
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                        <Button
+                          onClick={() => buy(plan.id)}
+                          disabled={config.demoMode || !plan.available}
+                          className={index ? "" : "secondary"}
+                        >
+                          {config.demoMode || !plan.available ? (
+                            <>
+                              <LockKeyhole size={16} /> Link de compra em breve
+                            </>
+                          ) : (
+                            <>
+                              Escolher {plan.name}
+                              <ArrowUpRight size={17} />
+                            </>
+                          )}
+                        </Button>
+                        <small className="purchase-note">
+                          {config.demoMode
+                            ? "Compra ainda não ativada"
+                            : plan.available
+                              ? "Checkout seguro"
+                              : "Aguardando configuração"}
+                        </small>
+                      </article>
+                    ))}
                   </div>
                   <div className="section-subhead">
                     <h2>Qual é o próximo passo?</h2>
@@ -904,7 +972,7 @@ function ChefAssistant({ recipes, config, user }) {
           </div>
           {!enabled && (
             <div className="notice">
-              {user.plan !== "completo" ? (
+              {config.demoMode || user.plan !== "completo" ? (
                 <>
                   O assistente faz parte do pacote Completo.{" "}
                   <Link to="/app/pacotes">Conhecer pacote →</Link>

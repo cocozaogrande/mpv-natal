@@ -75,9 +75,12 @@ try {
     .fill("Browser-test-password-123!");
   await page.getByRole("button", { name: "Entrar na minha ceia" }).click();
   await page.waitForURL("**/app");
-  await page
-    .getByRole("heading", { name: /Vamos cozinhar algo especial/ })
-    .waitFor();
+  await page.getByRole("heading", { name: /Oi, Administrador!/ }).waitFor();
+  assert.equal(await page.locator(".purchase-card").count(), 2);
+  assert.equal(
+    await page.getByRole("button", { name: /Link de compra em breve/ }).count(),
+    2,
+  );
   await page.screenshot({ path: "work/dashboard-desktop.png", fullPage: true });
   await page.goto(base + "/app/receitas");
   await page.getByText("50 receitas encontradas").waitFor();
@@ -125,7 +128,8 @@ try {
   await page.reload();
   await page.locator(".shopping-group input[type=checkbox]").first().waitFor();
   await page.waitForFunction(
-    () => document.querySelector(".shopping-group input[type=checkbox]")?.checked,
+    () =>
+      document.querySelector(".shopping-group input[type=checkbox]")?.checked,
   );
   assert.equal(
     await page
@@ -202,6 +206,7 @@ try {
   }
   const demoPage = await browser.newPage();
   await demoPage.goto(demoBase + "/cadastro");
+  await demoPage.waitForURL("**/login");
   await demoPage
     .getByRole("button", { name: "Entrar na demonstração completa" })
     .click();
