@@ -75,7 +75,7 @@ export default function Dashboard() {
     navigate = useNavigate();
   const page = location.pathname.split("/")[2] || "";
   const recipeId = location.pathname.split("/")[3];
-  const paid = !config.demoMode && user.plan !== "free";
+  const paid = user.role === "admin" || user.plan !== "free";
   const [catalog, setCatalog] = useState(null),
     [saved, setSaved] = useState([]),
     [checked, setChecked] = useState([]),
@@ -363,6 +363,15 @@ export default function Dashboard() {
             <div className="loading">
               <LoaderCircle className="spin" />
               Preparando suas receitas…
+            </div>
+          ) : !paid && page !== "pacotes" ? (
+            <div className="purchase-wall">
+              <PageHeading
+                label="ACESSO COMPLETO"
+                title="Escolha como liberar sua ceia."
+                text="Faça o pagamento para acessar as receitas, a lista de compras e o assistente de cozinha."
+              />
+              <Pricing onBuy={buy} />
             </div>
           ) : (
             <>
