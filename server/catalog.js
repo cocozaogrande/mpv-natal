@@ -2,7 +2,7 @@ export const plans = [
   {
     id: "essencial",
     name: "Essencial",
-    price: 27,
+    price: 24.90,
     description: "Um Natal gostoso, do planejamento à última fatia.",
     features: [
       "50 receitas com passo a passo",
@@ -14,7 +14,7 @@ export const plans = [
   {
     id: "completo",
     name: "Completo",
-    price: 47,
+    price: 35.90,
     description: "As receitas e uma ajuda extra na hora de cozinhar.",
     features: [
       "Tudo do Essencial",
