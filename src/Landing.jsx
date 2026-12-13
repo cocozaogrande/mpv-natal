@@ -23,54 +23,34 @@ import { Logo, Button, useApp } from "./main";
 
 export function Pricing({ onBuy }) {
   const { config } = useApp();
-  const plan = config.plans.find((item) => item.id === "completo") || config.plans[0];
-  if (!plan) return null;
+  const plans = config.plans || [];
+  if (!plans.length) return null;
   return (
     <div className="pricing-grid">
-        <article
-          className="price-card featured"
-          key={plan.id}
-        >
-          <span className="recommended">ACESSO TOTAL</span>
-          <span className="small-icon">
-            <Sparkles />
-          </span>
+      {plans.map((plan, index) => (
+        <article className={"price-card " + (index === plans.length - 1 ? "featured" : "")} key={plan.id}>
+          {index === plans.length - 1 && <span className="recommended">MAIS COMPLETO</span>}
+          <span className="small-icon"><Sparkles /></span>
           <h3>{plan.name}</h3>
           <p>{plan.description}</p>
           <div className="price">
-            <sup>R$</sup>
-            {plan.price}
-            <span>
-              ,00<small>pagamento único</small>
-            </span>
+            <sup>R$</sup>{plan.price}<span>,00<small>pagamento único</small></span>
           </div>
           <ul>
-            {plan.features.map((item) => (
-              <li key={item}>
-                <Check size={16} />
-                {item}
-              </li>
-            ))}
+            {plan.features.map((item) => <li key={item}><Check size={16} />{item}</li>)}
           </ul>
           {onBuy ? (
-            <Button
-              onClick={() => onBuy(plan.id)}
-              className=""
-            >
-              {plan.available ? "Liberar receitas + IA" : "Ver disponibilidade"}
-              <ArrowUpRight size={18} />
+            <Button onClick={() => onBuy(plan.id)}>
+              Escolher {plan.name}<ArrowUpRight size={18} />
             </Button>
           ) : (
-            <Button
-              to={"/cadastro?plano=" + plan.id}
-              className=""
-            >
-              Quero acesso total
-              <ArrowUpRight size={18} />
+            <Button to={"/login?plano=" + plan.id}>
+              Entrar para comprar<ArrowUpRight size={18} />
             </Button>
           )}
           <small>12 meses de acesso · sem mensalidade</small>
         </article>
+      ))}
     </div>
   );
 }
