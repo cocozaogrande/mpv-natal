@@ -83,9 +83,9 @@ try {
   );
   await page.screenshot({ path: "work/dashboard-desktop.png", fullPage: true });
   await page.goto(base + "/app/receitas");
-  await page.getByText("50 receitas encontradas").waitFor();
+  await page.getByText("500 receitas encontradas").waitFor();
   await page.getByRole("button", { name: "Sobremesas", exact: true }).click();
-  await page.getByText("15 receitas encontradas").waitFor();
+  await page.getByText("165 receitas encontradas").waitFor();
   await page.getByRole("button", { name: "Todas", exact: true }).click();
   await page
     .getByRole("link", { name: /Bruschetta de tomate e manjericão/ })
@@ -212,7 +212,7 @@ try {
     .click();
   await demoPage.waitForURL("**/app");
   await demoPage.goto(demoBase + "/app/receitas");
-  await demoPage.getByText("50 receitas encontradas").waitFor();
+  await demoPage.getByText("500 receitas encontradas").waitFor();
   await demoPage.close();
   assert.deepEqual(errors, []);
   console.log("Browser flows passed. Screenshots in work/.");

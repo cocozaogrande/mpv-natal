@@ -228,7 +228,7 @@ function Auth({ mode }) {
           src="/assets/recipes/category-01.webp"
           alt="Lombo natalino assado com ervas e frutas"
         />
-        <small>50 receitas, planejamento e ajuda na cozinha.</small>
+        <small>500 receitas, planejamento e ajuda na cozinha.</small>
       </div>
       <div className="auth-content">
         <Link className="text-link back" to="/">
@@ -440,7 +440,7 @@ function Legal({ privacy }) {
           <>
             <h2>O que você recebe</h2>
             <p>
-              Você recebe 50 receitas completas, favoritos, lista de compras e
+              Você recebe 500 receitas completas, favoritos, lista de compras e
               a assistente de cozinha. O acesso dura 12 meses após a confirmação
               do pagamento, sem renovação automática.
             </p>

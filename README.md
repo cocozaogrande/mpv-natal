@@ -1,14 +1,14 @@
 # Ceia de Natal
 
-Produto digital em português: **50 receitas de Natal** com ingredientes, rendimento, tempo, preparo em etapas, favoritos, lista de compras persistida por conta e assistente de cozinha com IA Gemini quando configurado.
+Produto digital em português: **500 receitas de Natal** com ingredientes, rendimento, tempo, preparo em etapas, favoritos, lista de compras persistida por conta e assistente de cozinha com IA Gemini quando configurado.
 
 A landing page e o painel preservam a identidade visual original: Manrope, creme, vinho, verde, cartões e componentes responsivos. A fotografia do prato foi gerada para este projeto.
 
 ## Pacotes
 
 - **Prévia grátis:** 5 receitas, favoritos e lista de compras.
-- **Essencial — R$ 27, pagamento único:** 50 receitas completas, favoritos e lista de compras; acesso por 12 meses.
-- **Completo — R$ 47, pagamento único:** tudo do Essencial e até 20 perguntas por dia ao assistente Gemini, quando a integração estiver ativa.
+- **Essencial — R$ 24,90, pagamento único:** 500 receitas completas, favoritos e lista de compras; acesso por 12 meses.
+- **Completo — R$ 35,90, pagamento único:** tudo do Essencial e até 20 perguntas por dia ao assistente Gemini, quando a integração estiver ativa.
 
 As receitas estão em `server/recipes.js`. O servidor aplica o acesso por pacote; a demonstração da Vercel entrega o catálogo no navegador apenas para exploração local, sem pagamento ou IA real.
 

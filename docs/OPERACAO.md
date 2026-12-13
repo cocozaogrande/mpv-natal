@@ -12,7 +12,7 @@ Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` e 
 
 ## Kiwify
 
-1. Crie produtos de pagamento único Essencial (R$ 27) e Completo (R$ 47) e confira os valores no checkout real.
+1. Crie produtos de pagamento único Essencial (R$ 24,90) e Completo (R$ 35,90) e confira os valores no checkout real.
 2. Em Administração, informe dados do vendedor, suporte, links `https://pay.kiwify.com.br/...` e IDs de produto.
 3. Crie token aleatório de no mínimo 24 caracteres e configure o webhook `POST https://DOMINIO/api/webhooks/kiwify?token=TOKEN` para aprovação, reembolso e chargeback.
 4. Teste o fluxo real e o reembolso. O comprador deve usar o e-mail da conta e confirmá-lo.

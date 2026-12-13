@@ -5,7 +5,7 @@ export const plans = [
     price: 24.90,
     description: "Um Natal gostoso, do planejamento à última fatia.",
     features: [
-      "50 receitas com passo a passo",
+      "500 receitas com passo a passo",
       "Entradas, pratos, acompanhamentos, doces e bebidas",
       "Lista de compras e favoritos",
       "Acesso por 12 meses",

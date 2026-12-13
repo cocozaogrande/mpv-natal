@@ -3,7 +3,7 @@
 ## Estado atual
 
 - Landing enxuta: Hero, Como funciona, Para quem é, O que está incluso, Oferta e FAQ.
-- Oferta de pagamento único: 50 receitas, lista de compras e assistente de cozinha.
+- Oferta de pagamento único: 500 receitas, lista de compras e assistente de cozinha.
 - `/login` e `/cadastro` são páginas públicas e não redirecionam silenciosamente para o painel.
 - Após autenticar, o usuário entra em `/app` e vê duas opções de pagamento (Pix e cartão), ambas destinadas ao mesmo acesso completo.
 - A liberação definitiva deve ser conectada ao webhook do checkout antes de abrir as vendas.

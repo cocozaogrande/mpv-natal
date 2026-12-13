@@ -9,7 +9,7 @@ create table if not exists public.profiles (
 );
 create table if not exists public.recipe_state (
   user_id uuid not null references auth.users(id) on delete cascade,
-  recipe_id text not null check (recipe_id ~ '^[0-9]{2}$'),
+  recipe_id text not null check (recipe_id ~ '^[0-9]{2,3}$'),
   favorite boolean not null default false,
   in_menu boolean not null default false,
   primary key (user_id, recipe_id)

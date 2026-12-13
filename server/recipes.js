@@ -1,4 +1,5 @@
 // Conteúdo editorial do produto. Medidas caseiras são aproximadas; confira rótulos para alergênicos.
+import { wikibooksRecipes } from './wikibooks-recipes.js';
 const raw = [
   [
     "Bruschetta de tomate e manjericão",
@@ -402,7 +403,7 @@ const raw = [
   ],
 ];
 
-export const recipes = raw.map(
+const originalRecipes = raw.map(
   ([title, category, minutes, servings, ingredients, steps], index) => ({
     id: String(index + 1).padStart(2, "0"),
     title,
@@ -419,6 +420,15 @@ export const recipes = raw.map(
           : "Ajuste sal e temperos ao seu gosto e organize o preparo com antecedência.",
   }),
 );
+
+export const recipes = [
+  ...originalRecipes,
+  ...wikibooksRecipes.map((recipe, index) => ({
+    ...recipe,
+    id: String(index + originalRecipes.length + 1).padStart(3, '0'),
+    tip: 'Receita do Livro de Receitas do Wikilivros. Confira ingredientes e alergênicos antes do preparo.',
+  })),
+];
 
 export const recipeCategories = [
   "Todas",

@@ -19,7 +19,7 @@ test("Vercel demo exposes the real recipe catalog and identifies demo mode", asy
   assert.equal(config.body.demoMode, true);
   assert.equal(config.body.aiConfigured, false);
   const catalog = await request(app).get("/api/recipes").expect(200);
-  assert.equal(catalog.body.recipes.length, 50);
+  assert.equal(catalog.body.recipes.length, 500);
   assert.equal(catalog.body.preview, true);
   await request(app).post("/api/chef").send({ question: "teste" }).expect(503);
 });

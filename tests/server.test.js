@@ -88,7 +88,7 @@ test("authentication, roles, CSRF, cross-origin and malformed bodies are enforce
 test("free package sees five recipes and cannot use AI", async () => {
   const preview = await user.get("/api/recipes").expect(200);
   assert.equal(preview.body.recipes.length, 5);
-  assert.equal(preview.body.total, 50);
+  assert.equal(preview.body.total, 500);
   assert.deepEqual(
     preview.body.recipes.map((recipe) => recipe.category),
     ["Entradas", "Principais", "Acompanhamentos", "Sobremesas", "Bebidas"],
@@ -156,7 +156,7 @@ test("manual grants unlock recipes and AI according to package", async () => {
     email: "loja@test.example",
     plan: "essencial",
   }).expect(200);
-  assert.equal((await user.get("/api/recipes")).body.recipes.length, 50);
+  assert.equal((await user.get("/api/recipes")).body.recipes.length, 500);
   await mutate(user, csrfUser, "post", "/api/chef", {
     question: "Posso preparar antes?",
   }).expect(403);
@@ -230,9 +230,9 @@ test("Gemini quota is enforced server-side", async () => {
     question: "Posso preparar antes?",
   }).expect(429);
 });
-test("recipe catalog has 50 complete recipes and a gated free preview", async () => {
+test("recipe catalog has 500 complete recipes and a gated free preview", async () => {
   const full = await admin.get("/api/recipes").expect(200);
-  assert.equal(full.body.recipes.length, 50);
+  assert.equal(full.body.recipes.length, 500);
   assert.deepEqual(
     Object.fromEntries(
       full.body.categories
@@ -244,21 +244,22 @@ test("recipe catalog has 50 complete recipes and a gated free preview", async ()
         ]),
     ),
     {
-      Entradas: 10,
-      Principais: 10,
-      Acompanhamentos: 10,
-      Sobremesas: 15,
-      Bebidas: 5,
+      Entradas: 110,
+      Principais: 120,
+      Acompanhamentos: 50,
+      Sobremesas: 165,
+      Bebidas: 55,
     },
   );
   for (const recipe of full.body.recipes) {
     assert.ok(recipe.ingredients.length >= 4);
     assert.ok(recipe.steps.length >= 3);
-    assert.ok(recipe.minutes > 0 && recipe.servings > 0);
+    assert.ok(recipe.minutes === null || recipe.minutes > 0);
+    assert.ok(recipe.servings === null || recipe.servings > 0);
   }
   const preview = await second.get("/api/recipes").expect(200);
   assert.equal(preview.body.recipes.length, 5);
-  assert.equal(preview.body.total, 50);
+  assert.equal(preview.body.total, 500);
   assert.equal(preview.body.preview, true);
 });
 test("favorites, chosen recipes and shopping checks persist per account", async () => {

@@ -83,8 +83,8 @@ const showcases = [
 ];
 const faqItems = [
   [
-    "As 50 receitas estão mesmo completas?",
-    "Sim. Cada receita traz ingredientes com quantidades, rendimento, tempo estimado e modo de preparo em etapas. São 10 entradas, 10 pratos principais, 10 acompanhamentos, 15 sobremesas e 5 bebidas.",
+    "As 500 receitas estão mesmo completas?",
+    "Sim. São 500 receitas com ingredientes e preparo em etapas, distribuídas entre entradas, pratos principais, acompanhamentos, sobremesas e bebidas. Tempo e rendimento aparecem quando informados na receita.",
   ],
   [
     "Preciso ser experiente na cozinha?",
@@ -149,7 +149,7 @@ export default function Landing() {
         style={{ transform: `scaleX(${progress})` }}
       />
       <div className="announcement">
-        50 RECEITAS PARA UM NATAL COM MAIS SABOR <span>✦</span> EDIÇÃO DE NATAL
+        500 RECEITAS PARA UM NATAL COM MAIS SABOR <span>✦</span> EDIÇÃO DE NATAL
       </div>
       <header className="topbar shell">
         <Logo />
@@ -215,7 +215,7 @@ export default function Landing() {
             <p className="hero-lead">
               Do primeiro petisco à sobremesa:{" "}
               <strong>
-                50 receitas de Natal com passo a passo completo, lista de
+                500 receitas de Natal com passo a passo completo, lista de
                 compras e uma IA para ajudar quando a cozinha pedir uma ideia
                 extra.
               </strong>
@@ -236,7 +236,7 @@ export default function Landing() {
                 <Check size={14} /> Sem cartão para testar
               </span>
               <span>
-                <Check size={14} /> A partir de R$ 27
+                <Check size={14} /> A partir de R$ 24,90
               </span>
             </div>
           </div>
@@ -261,7 +261,7 @@ export default function Landing() {
                 />
               </div>
               <div className="sample-post-bottom">
-                <span>50 IDEIAS. UMA MESA COM A SUA CARA.</span>
+                <span>500 IDEIAS. UMA MESA COM A SUA CARA.</span>
                 <ArrowUpRight size={20} />
               </div>
             </div>
@@ -306,7 +306,7 @@ export default function Landing() {
             {[0, 1].map((i) => (
               <div key={i} aria-hidden={i === 1}>
                 {[
-                  "50 RECEITAS DE VERDADE",
+                  "500 RECEITAS DE VERDADE",
                   "UMA CEIA COM SEU JEITO",
                   "INGREDIENTES ORGANIZADOS",
                   "AJUDA QUANDO PRECISAR",
@@ -365,8 +365,8 @@ export default function Landing() {
             {[
               [
                 BookOpen,
-                "50 receitas completas.",
-                "Ingredientes medidos, tempo, rendimento e preparo em etapas, de entradas a bebidas.",
+                "500 receitas completas.",
+                "Ingredientes e preparo em etapas, de entradas a bebidas. Tempo e rendimento aparecem quando informados na receita.",
                 "01",
               ],
               [
@@ -514,7 +514,7 @@ export default function Landing() {
               role="img"
               aria-label="Bruschettas de tomate com manjericão em uma mesa natalina"
             >
-              <span>PRÉVIA GRÁTIS · 01 / 50</span>
+              <span>PRÉVIA GRÁTIS · 01 / 500</span>
             </div>
             <div className="sample-recipe-content">
               <span className="recipe-category">
@@ -586,7 +586,7 @@ export default function Landing() {
                 <em>mais tranquilidade na cozinha.</em>
               </h2>
               <p>
-                Pague uma vez e tenha as 50 receitas, a lista de compras e a IA
+                Pague uma vez e tenha as 500 receitas, a lista de compras e a IA
                 de cozinha no mesmo acesso.
               </p>
             </div>

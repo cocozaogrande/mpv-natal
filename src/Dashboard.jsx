@@ -33,7 +33,7 @@ import { api, download } from "./api";
 
 const nav = [
   ["", "Meu Natal", LayoutGrid],
-  ["receitas", "50 receitas", BookOpen],
+  ["receitas", "500 receitas", BookOpen],
   ["favoritos", "Favoritas", Heart],
   ["compras", "Lista de compras", ShoppingBasket],
   ["ia", "Assistente de cozinha", Sparkles],
@@ -201,8 +201,8 @@ export default function Dashboard() {
           <h3>{recipe.title}</h3>
           <p>
             <Clock3 size={14} />
-            {recipe.minutes} min <Users size={14} />
-            {recipe.servings} porções
+            {recipe.minutes ? `${recipe.minutes} min` : 'Tempo variável'} <Users size={14} />
+            {recipe.servings ? `${recipe.servings} porções` : 'Porções a ajustar'}
           </p>
           <span className="recipe-read">
             Ver receita <ArrowUpRight size={15} />
@@ -464,10 +464,10 @@ export default function Dashboard() {
                           {option.label}
                         </p>
                         <h3>{option.title}</h3>
-                        <p>50 receitas + assistente de IA no mesmo acesso.</p>
+                        <p>500 receitas + assistente de IA no mesmo acesso.</p>
                         <div className="purchase-price">
-                          <span>R$</span> {plan.price}
-                          <small>,00 · pagamento único</small>
+                          <span>R$</span> {Number(plan.price).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                          <small> · pagamento único</small>
                         </div>
                         <ul>
                           {plan.features.slice(0, 3).map((item) => (
@@ -555,7 +555,7 @@ export default function Dashboard() {
                 <>
                   <PageHeading
                     label="SEU LIVRO DE NATAL"
-                    title="50 receitas. Uma ceia com o seu jeito."
+                    title="500 receitas. Uma ceia com o seu jeito."
                     text="Encontre o que combina com a sua mesa, salve favoritos e monte a lista de compras."
                   />
                   <div className="recipe-filters">
@@ -617,7 +617,7 @@ export default function Dashboard() {
                     <PageHeading
                       label={selectedRecipe.category.toUpperCase()}
                       title={selectedRecipe.title}
-                      text={`${selectedRecipe.minutes} min · ${selectedRecipe.servings} porções`}
+                      text={`${selectedRecipe.minutes ? `${selectedRecipe.minutes} min` : 'Tempo variável'} · ${selectedRecipe.servings ? `${selectedRecipe.servings} porções` : 'Porções a ajustar'}`}
                     />
                     <Link to="/app/receitas" className="back-link">
                       <ChevronLeft size={17} /> Voltar às receitas
@@ -636,11 +636,11 @@ export default function Dashboard() {
                         <div className="recipe-meta">
                           <span>
                             <Clock3 size={17} />
-                            {selectedRecipe.minutes} minutos
+                            {selectedRecipe.minutes ? `${selectedRecipe.minutes} minutos` : 'Tempo variável'}
                           </span>
                           <span>
                             <Users size={17} />
-                            {selectedRecipe.servings} porções
+                            {selectedRecipe.servings ? `${selectedRecipe.servings} porções` : 'Porções a ajustar'}
                           </span>
                         </div>
                         <div className="button-row">
@@ -684,7 +684,7 @@ export default function Dashboard() {
                       <section className="panel recipe-ingredients">
                         <h2>O que você vai precisar</h2>
                         <p>
-                          Ingredientes para {selectedRecipe.servings} porções.
+                          {selectedRecipe.servings ? `Ingredientes para ${selectedRecipe.servings} porções.` : 'Ajuste as quantidades ao número de convidados.'}
                         </p>
                         <ul>
                           {selectedRecipe.ingredients.map((item) => (
@@ -709,6 +709,9 @@ export default function Dashboard() {
                           <Sparkles size={19} />
                           <span>{selectedRecipe.tip}</span>
                         </div>
+                        {selectedRecipe.sourceUrl && (
+                          <p>Receita adaptada do <a href={selectedRecipe.sourceUrl} target="_blank" rel="noopener noreferrer">Livro de Receitas do Wikilivros</a> (autores no histórico da página). Texto sob <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p>
+                        )}
                       </section>
                     </div>
                     <div className="recipe-detail-bottom">
@@ -862,7 +865,7 @@ export default function Dashboard() {
                   <PageHeading
                     label="ESCOLHA SEU PACOTE"
                     title="Sua ceia do começo ao fim."
-                    text="Libere as 50 receitas completas. No Completo, converse também com o assistente de cozinha quando a IA estiver ativa."
+                    text="Libere as 500 receitas completas. No Completo, converse também com o assistente de cozinha quando a IA estiver ativa."
                   />
                   <Pricing onBuy={buy} />
                   <p className="pricing-note">
@@ -1337,7 +1340,7 @@ function Admin() {
           </span>
           <h2>Inteligência artificial</h2>
           <p>
-            O Gemini responde dúvidas de preparo e adaptação. As 50 receitas
+            O Gemini responde dúvidas de preparo e adaptação. As 500 receitas
             funcionam sem uma chave.
           </p>
           <label>
