@@ -73,19 +73,6 @@ function App() {
     }
   }, [toast]);
   const location = useLocation();
-  const enterDemo = (nextPath = "/app") => {
-    localStorage.setItem("ceia-demo-session", "1");
-    setUser({
-      id: "demo",
-      name: localStorage.getItem("ceia-demo-name") || "Cozinha Demo",
-      email: "demo@ceia.local",
-      role: "user",
-      plan: "free",
-      emailVerified: true,
-    });
-    if (window.location.pathname + window.location.search !== nextPath)
-      navigate(nextPath, { replace: true });
-  };
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
@@ -106,7 +93,7 @@ function App() {
     );
   return (
     <Context.Provider
-      value={{ user, setUser, config, setConfig, notify: setToast, enterDemo }}
+      value={{ user, setUser, config, setConfig, notify: setToast }}
     >
       <a className="skip-link" href="#main">
         Pular para o conteúdo
@@ -157,7 +144,7 @@ function App() {
   );
 }
 function Auth({ mode }) {
-  const { user, setUser, config, enterDemo } = useApp();
+  const { user, setUser, config } = useApp();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -170,8 +157,6 @@ function Auth({ mode }) {
     forgot = mode === "recuperar",
     reset = mode === "redefinir",
     verify = mode === "verificar";
-  const demoPreview =
-            config.demoMode;
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -207,13 +192,6 @@ function Auth({ mode }) {
       );
       if (result.user) {
         setUser(result.user);
-        if (demoPreview) {
-          localStorage.setItem("ceia-demo-session", "1");
-          localStorage.setItem("ceia-demo-name", result.user.name);
-        } else {
-          localStorage.removeItem("ceia-demo-session");
-          localStorage.removeItem("ceia-demo-name");
-        }
         const requestedPlan = new URLSearchParams(window.location.search).get(
           "plano",
         );
