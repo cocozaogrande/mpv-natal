@@ -113,8 +113,20 @@ try {
   await page
     .getByRole("heading", { name: "Bruschetta de tomate e manjericão" })
     .waitFor();
-  await page.locator(".shopping-group input[type=checkbox]").first().check();
+  await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/shopping-check") &&
+        response.request().method() === "PUT" &&
+        response.ok(),
+    ),
+    page.locator(".shopping-group input[type=checkbox]").first().check(),
+  ]);
   await page.reload();
+  await page.locator(".shopping-group input[type=checkbox]").first().waitFor();
+  await page.waitForFunction(
+    () => document.querySelector(".shopping-group input[type=checkbox]")?.checked,
+  );
   assert.equal(
     await page
       .locator(".shopping-group input[type=checkbox]")
