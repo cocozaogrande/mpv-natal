@@ -104,9 +104,12 @@ function star(c, x, y, r, color) {
   }
   c.restore();
 }
-export async function renderArt(canvas, t, data, customPhoto = "") {
+export async function renderArt(canvas, t, data, photos = [], placement = "automatico") {
   if (!canvas || !t) return;
-  const img = await loadImage(customPhoto || "/assets/christmas-gifts.png");
+  const sources = photos.length ? photos : ["/assets/christmas-gifts.png"];
+  const imgs = await Promise.all(sources.map(loadImage));
+  const pick = (index) => imgs[Math.min(index, imgs.length - 1)];
+  const photo = (index, x, y, width, height) => cover(c, pick(index), x, y, width, height);
   await document.fonts.ready;
   await document.fonts.load("600 24px Manrope").catch(() => {});
   const w = 1080,
@@ -147,7 +150,12 @@ export async function renderArt(canvas, t, data, customPhoto = "") {
       serif: true,
       weight: 400,
     });
-    cover(c, img, 65, 155 + bodyHeight * 0.43, 950, bodyHeight * 0.57 - 25);
+    const y = 155 + bodyHeight * 0.43, height = bodyHeight * 0.57 - 25;
+    if (placement === "mosaico" && imgs.length > 1) {
+      photo(0, 65, y, 565, height);
+      if (imgs.length === 2) photo(1, 645, y, 370, height);
+      else { photo(1, 645, y, 370, height * .48); photo(2, 645, y + height * .52, 370, height * .48); }
+    } else photo(0, 65, y, 950, height);
   }
   if (t.layout === "colecao") {
     const cy = 155 + bodyHeight * 0.68,
@@ -166,14 +174,21 @@ export async function renderArt(canvas, t, data, customPhoto = "") {
     c.beginPath();
     c.arc(540, cy, r, 0, Math.PI * 2);
     c.clip();
-    cover(c, img, 540 - r, cy - r, r * 2, r * 2);
+    photo(0, 540 - r, cy - r, r * 2, r * 2);
     c.restore();
+    if (placement === "mosaico" && imgs.length > 1) {
+      c.save();c.beginPath();c.arc(160,cy+90,120,0,Math.PI*2);c.clip();photo(1,40,cy-30,240,240);c.restore();
+      if (imgs.length > 2) { c.save();c.beginPath();c.arc(900,cy-95,105,0,Math.PI*2);c.clip();photo(2,795,cy-200,210,210);c.restore(); }
+    }
   }
   if (t.layout === "oferta") {
     const x = 520,
       y = 185,
       ih = bodyHeight - 55;
-    cover(c, img, x, y, 490, ih);
+    if (placement === "mosaico" && imgs.length > 1) {
+      if (imgs.length === 2) {photo(0,x,y,490,ih*.58);photo(1,x,y+ih*.6,490,ih*.4);}
+      else {photo(0, x, y, 490, ih * .58);photo(1, x, y + ih * .60, 238, ih * .40);photo(2, x + 252, y + ih * .60, 238, ih * .40);}
+    } else photo(0, x, y, 490, ih);
     text(c, "Seu Natal começa aqui.", {
       x: 70,
       y: 250,
@@ -186,7 +201,11 @@ export async function renderArt(canvas, t, data, customPhoto = "") {
     star(c, 110, Math.min(bottom - 80, 560), 33, t.fg);
   }
   if (t.layout === "convite") {
-    cover(c, img, 65, 165, 950, bodyHeight * 0.53);
+    if (placement === "mosaico" && imgs.length > 1) {
+      photo(0, 65, 165, 620, bodyHeight * .53);
+      if (imgs.length === 2) photo(1, 700, 165, 315, bodyHeight * .53);
+      else {photo(1, 700, 165, 315, bodyHeight * .255);photo(2, 700, 165 + bodyHeight * .275, 315, bodyHeight * .255);}
+    } else photo(0, 65, 165, 950, bodyHeight * .53);
     const ty = 165 + bodyHeight * 0.53 + 90;
     text(c, t.title, {
       x: 540,

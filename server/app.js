@@ -58,6 +58,46 @@ export async function bootstrap() {
 export function createApp() {
   const app = express();
   app.disable("x-powered-by");
+  if (process.env.VERCEL) {
+    app.get("/api/csrf", (req, res) => res.json({ token: "demo-disabled" }));
+    app.get("/api/me", (req, res) => res.json({ user: null }));
+    app.get("/api/config", (req, res) =>
+      res.json({
+        plans,
+        demoMode: true,
+        aiConfigured: false,
+        supportEmail: "",
+        sellerName: "",
+        sellerDocument: "",
+        mailConfigured: false,
+      }),
+    );
+    app.get("/api/library", (req, res) =>
+      res.json({ templates, sequences, calendar, completed: [] }),
+    );
+    app.get("/api/health", (req, res) => res.json({ ok: true, mode: "demo" }));
+    app.use("/api", (req, res) =>
+      res
+        .status(503)
+        .json({
+          error:
+            "O cadastro real ainda não está disponível nesta prévia. Use a demonstração local para conhecer o produto.",
+        }),
+    );
+    if (existsSync(path.resolve("dist/index.html"))) {
+      app.use(
+        express.static("dist", {
+          index: false,
+          maxAge: "1h",
+          dotfiles: "deny",
+        }),
+      );
+      app.get("/{*path}", (req, res) =>
+        res.sendFile(path.resolve("dist/index.html")),
+      );
+    }
+    return app;
+  }
   if (process.env.VERCEL) app.set("trust proxy", 1);
   else if (process.env.TRUST_PROXY)
     app.set("trust proxy", Number(process.env.TRUST_PROXY));
@@ -196,12 +236,10 @@ export function createApp() {
   app.post("/api/auth/register", authLimit, async (req, res) => {
     const b = z.object({ name: short, email, password }).parse(req.body);
     if (db.prepare("SELECT id FROM users WHERE email=?").get(b.email))
-      return res
-        .status(409)
-        .json({
-          error:
-            "Não foi possível criar a conta. Tente entrar ou recuperar sua senha.",
-        });
+      return res.status(409).json({
+        error:
+          "Não foi possível criar a conta. Tente entrar ou recuperar sua senha.",
+      });
     const id = randomUUID();
     db.prepare(
       "INSERT INTO users(id,email,password,name,role,created) VALUES(?,?,?,?,?,?)",
@@ -214,11 +252,9 @@ export function createApp() {
       Date.now(),
     );
     session(res, id);
-    res
-      .status(201)
-      .json({
-        user: view(db.prepare("SELECT * FROM users WHERE id=?").get(id)),
-      });
+    res.status(201).json({
+      user: view(db.prepare("SELECT * FROM users WHERE id=?").get(id)),
+    });
   });
   app.post("/api/auth/login", authLimit, async (req, res) => {
     const b = z
@@ -262,12 +298,10 @@ export function createApp() {
     if (req.user.email_verified)
       return res.json({ message: "Seu e-mail já está confirmado." });
     if (!process.env.SMTP_HOST || !process.env.APP_ORIGIN)
-      return res
-        .status(503)
-        .json({
-          error:
-            "O envio de e-mails ainda está em preparação. Sua amostra gratuita continua disponível.",
-        });
+      return res.status(503).json({
+        error:
+          "O envio de e-mails ainda está em preparação. Sua amostra gratuita continua disponível.",
+      });
     const token = randomBytes(32).toString("hex");
     db.prepare("DELETE FROM verifications WHERE user_id=?").run(req.user.id);
     db.prepare("INSERT INTO verifications VALUES(?,?,?)").run(
@@ -283,12 +317,9 @@ export function createApp() {
       );
     } catch {
       db.prepare("DELETE FROM verifications WHERE user_id=?").run(req.user.id);
-      return res
-        .status(503)
-        .json({
-          error:
-            "Não foi possível enviar o e-mail. Tente novamente mais tarde.",
-        });
+      return res.status(503).json({
+        error: "Não foi possível enviar o e-mail. Tente novamente mais tarde.",
+      });
     }
     res.json({ message: "Enviamos o link de confirmação para seu e-mail." });
   });
@@ -300,11 +331,9 @@ export function createApp() {
       .prepare("SELECT * FROM verifications WHERE hash=? AND expires>?")
       .get(hashToken(token), Date.now());
     if (!row || row.user_id !== req.user.id)
-      return res
-        .status(400)
-        .json({
-          error: "Entre na conta correta e solicite outro link em Minha conta.",
-        });
+      return res.status(400).json({
+        error: "Entre na conta correta e solicite outro link em Minha conta.",
+      });
     db.prepare("UPDATE users SET email_verified=1 WHERE id=?").run(row.user_id);
     db.prepare("DELETE FROM verifications WHERE user_id=?").run(row.user_id);
     res.json({
@@ -314,12 +343,10 @@ export function createApp() {
   app.post("/api/auth/forgot", authLimit, async (req, res) => {
     const b = z.object({ email }).parse(req.body);
     if (!process.env.SMTP_HOST)
-      return res
-        .status(503)
-        .json({
-          error:
-            "Recuperação por e-mail ainda não configurada. Consulte o contato de suporte na página inicial.",
-        });
+      return res.status(503).json({
+        error:
+          "Recuperação por e-mail ainda não configurada. Consulte o contato de suporte na página inicial.",
+      });
     const u = db.prepare("SELECT * FROM users WHERE email=?").get(b.email);
     if (u) {
       const token = randomBytes(32).toString("hex");
@@ -425,11 +452,9 @@ export function createApp() {
   app.delete("/api/account", auth, async (req, res) => {
     const b = z.object({ password: z.string().max(128) }).parse(req.body);
     if (req.user.role === "admin")
-      return res
-        .status(400)
-        .json({
-          error: "A conta administradora não pode ser excluída por aqui.",
-        });
+      return res.status(400).json({
+        error: "A conta administradora não pode ser excluída por aqui.",
+      });
     if (!(await verifyPassword(b.password, req.user.password)))
       return res.status(401).json({ error: "Senha incorreta." });
     db.prepare("DELETE FROM users WHERE id=?").run(req.user.id);
@@ -568,12 +593,10 @@ export function createApp() {
         )
         .run(req.user.id, day);
       if (!reserved.changes)
-        return res
-          .status(429)
-          .json({
-            error:
-              "Você usou as 20 adaptações de hoje. Os modelos continuam disponíveis.",
-          });
+        return res.status(429).json({
+          error:
+            "Você usou as 20 adaptações de hoje. Os modelos continuam disponíveis.",
+        });
       try {
         const model =
           getSetting("gemini_model") ||
@@ -643,20 +666,16 @@ export function createApp() {
       .object({ plan: z.enum(["essencial", "completo"]) })
       .parse(req.body);
     if (!req.user.email_verified)
-      return res
-        .status(403)
-        .json({
-          error:
-            "Confirme seu e-mail em Minha conta antes de comprar. Isso protege o acesso ao seu pacote.",
-        });
+      return res.status(403).json({
+        error:
+          "Confirme seu e-mail em Minha conta antes de comprar. Isso protege o acesso ao seu pacote.",
+      });
     const url = getSetting(`checkout_${plan}`);
     if (!url)
-      return res
-        .status(503)
-        .json({
-          error:
-            "As compras ainda não foram abertas. Seu cadastro está salvo e a amostra gratuita está disponível.",
-        });
+      return res.status(503).json({
+        error:
+          "As compras ainda não foram abertas. Seu cadastro está salvo e a amostra gratuita está disponível.",
+      });
     res.json({ url });
   });
   const checkout = z.union([
@@ -710,18 +729,14 @@ export function createApp() {
       (b.checkout_essencial || b.checkout_completo) &&
       (!b.support_email || !b.seller_name || !b.seller_document)
     )
-      return res
-        .status(400)
-        .json({
-          error:
-            "Preencha os dados do vendedor e suporte antes de abrir as compras.",
-        });
+      return res.status(400).json({
+        error:
+          "Preencha os dados do vendedor e suporte antes de abrir as compras.",
+      });
     if (b.webhook_secret && b.webhook_secret.length < 24)
-      return res
-        .status(400)
-        .json({
-          error: "O token do webhook precisa ter pelo menos 24 caracteres.",
-        });
+      return res.status(400).json({
+        error: "O token do webhook precisa ter pelo menos 24 caracteres.",
+      });
     for (const [k, v] of Object.entries(b)) {
       if (k === "gemini_key" || k === "webhook_secret") {
         if (v) putSetting(k, encrypt(v));

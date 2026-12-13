@@ -174,6 +174,11 @@ export default function Dashboard() {
             aria-label="Sair da conta"
             onClick={async () => {
               try {
+                if (user.id === "demo") {
+                  localStorage.removeItem("vitrine-demo-session");
+                  setUser(null);
+                  return;
+                }
                 await api("/auth/logout", { method: "POST" });
                 setUser(null);
               } catch (e) {
@@ -608,20 +613,22 @@ function ArtStudio({ library, data, setData, save, paid }) {
     [filter, setFilter] = useState("todos"),
     [busy, setBusy] = useState(false),
     [ready, setReady] = useState(false),
-    [photo, setPhoto] = useState("");
+    [photos, setPhotos] = useState([]),
+    [placement, setPlacement] = useState("mosaico");
   const ref = useRef();
-  useEffect(
-    () => () => {
-      if (photo) URL.revokeObjectURL(photo);
-    },
-    [photo],
-  );
+  const photoUrls = useRef([]);
+  useEffect(() => () => photoUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+  function removePhotos() {
+    photoUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    photoUrls.current = [];
+    setPhotos([]);
+  }
   const template =
     library.templates.find((t) => t.id === id) || library.templates[0];
   useEffect(() => {
     setReady(false);
     let alive = true;
-    renderArt(ref.current, template, data, photo)
+    renderArt(ref.current, template, data, photos, placement)
       .then(() => alive && setReady(true))
       .catch(() =>
         notify("Não foi possível carregar a imagem. Atualize a página."),
@@ -629,7 +636,7 @@ function ArtStudio({ library, data, setData, save, paid }) {
     return () => {
       alive = false;
     };
-  }, [template, data, photo]);
+  }, [template, data, photos, placement]);
   async function exportPNG() {
     if (!ready) return;
     setBusy(true);
@@ -663,37 +670,39 @@ function ArtStudio({ library, data, setData, save, paid }) {
           >
             <ProductFields data={data} setData={setData} />
             <label>
-              Foto do seu produto (opcional)
+              Fotos dos seus produtos (até 3)
               <input
                 type="file"
+                multiple
                 accept="image/png,image/jpeg,image/webp"
                 onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (!f) return;
-                  if (
-                    !["image/png", "image/jpeg", "image/webp"].includes(
-                      f.type,
-                    ) ||
-                    f.size > 8 * 1024 * 1024
-                  ) {
+                  const files = Array.from(e.target.files || []).slice(0, 3);
+                  if (!files.length) return;
+                  if (files.some(f => !["image/png", "image/jpeg", "image/webp"].includes(f.type) || f.size > 8 * 1024 * 1024)) {
                     notify("Use uma imagem PNG, JPG ou WebP de até 8 MB.");
                     return;
                   }
-                  setPhoto(URL.createObjectURL(f));
+                  removePhotos();
+                  const urls = files.map(f => URL.createObjectURL(f));
+                  photoUrls.current = urls;
+                  setPhotos(urls);
+                  e.target.value = "";
                 }}
               />
             </label>
-            {photo && (
+            {photos.length > 0 && <div className="photo-order">{photos.map((url,index)=><div key={url}><img src={url} alt={`Foto ${index+1}`} /><span>{index===0?'Principal':`Detalhe ${index+1}`}</span><button type="button" disabled={index===0} onClick={()=>setPhotos(current=>{const next=[...current];[next[index-1],next[index]]=[next[index],next[index-1]];return next})} aria-label={`Mover foto ${index+1} para cima`}>↑</button><button type="button" disabled={index===photos.length-1} onClick={()=>setPhotos(current=>{const next=[...current];[next[index+1],next[index]]=[next[index],next[index+1]];return next})} aria-label={`Mover foto ${index+1} para baixo`}>↓</button><button type="button" onClick={()=>{URL.revokeObjectURL(url);photoUrls.current=photoUrls.current.filter(x=>x!==url);setPhotos(photos.filter((_,i)=>i!==index))}}>Remover</button></div>)}</div>}
+            {photos.length > 1 && <label>Posição das fotos<select value={placement} onChange={e=>setPlacement(e.target.value)}><option value="mosaico">Mosaico · principal + detalhes</option><option value="automatico">Uma foto em destaque</option></select></label>}
+            {photos.length > 0 && (
               <button
                 className="text-link"
                 type="button"
-                onClick={() => setPhoto("")}
+                onClick={removePhotos}
               >
-                Remover foto
+                Remover todas as fotos
               </button>
             )}
             <small className="muted">
-              A foto fica no seu navegador e entra no PNG. Ela não é salva com a
+              As fotos ficam no seu navegador e entram no PNG. Elas não são salvas com a
               campanha.
             </small>
             <h2>02 · Escolha a composição</h2>

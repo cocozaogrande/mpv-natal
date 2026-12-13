@@ -1,6 +1,6 @@
-import { bootstrap, createApp } from '../server/app.js';
+import { bootstrap, createApp } from "../server/app.js";
 
-await bootstrap();
+if (!process.env.VERCEL) await bootstrap();
 const app = createApp();
 
 export default app;

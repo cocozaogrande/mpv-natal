@@ -50,7 +50,22 @@ function App() {
     [fatal, setFatal] = useState(""),
     [toast, setToast] = useState("");
   useEffect(() => {
-    Promise.all([api("/me"), api("/config")])
+    const demo = localStorage.getItem("vitrine-demo-session") === "1";
+    Promise.all([
+      demo
+        ? Promise.resolve({
+            user: {
+              id: "demo",
+              name: "Ateliê Aurora Demo",
+              email: "demo@vitrinedenatal.local",
+              role: "user",
+              plan: "completo",
+              emailVerified: true,
+            },
+          })
+        : api("/me"),
+      api("/config"),
+    ])
       .then(([a, b]) => {
         setUser(a.user);
         setConfig(b);
@@ -65,6 +80,17 @@ function App() {
     }
   }, [toast]);
   const location = useLocation();
+  const enterDemo = () => {
+    localStorage.setItem("vitrine-demo-session", "1");
+    setUser({
+      id: "demo",
+      name: "Ateliê Aurora Demo",
+      email: "demo@vitrinedenatal.local",
+      role: "user",
+      plan: "completo",
+      emailVerified: true,
+    });
+  };
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
@@ -85,7 +111,7 @@ function App() {
     );
   return (
     <Context.Provider
-      value={{ user, setUser, config, setConfig, notify: setToast }}
+      value={{ user, setUser, config, setConfig, notify: setToast, enterDemo }}
     >
       <a className="skip-link" href="#main">
         Pular para o conteúdo
@@ -126,7 +152,7 @@ function App() {
   );
 }
 function Auth({ mode }) {
-  const { user, setUser, config } = useApp();
+  const { user, setUser, config, enterDemo } = useApp();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [success, setSuccess] = useState("");
@@ -173,8 +199,10 @@ function Auth({ mode }) {
               : f,
         },
       );
-      if (result.user) setUser(result.user);
-      else setSuccess(result.message);
+      if (result.user) {
+        setUser(result.user);
+        localStorage.removeItem("vitrine-demo-session");
+      } else setSuccess(result.message);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -223,8 +251,15 @@ function Auth({ mode }) {
                     ? "Uma senha nova."
                     : "Bom ter você de volta."}
           </h1>
+          {config.demoMode && (
+            <Button className="secondary" onClick={enterDemo}>
+              Entrar na demonstração completa
+            </Button>
+          )}
           <p>
-            {verify
+            {config.demoMode
+              ? "Esta é uma prévia para explorar o sistema. Suas campanhas e seu calendário ficam salvos neste navegador. O cadastro real será liberado quando o banco de dados estiver conectado."
+              : verify
               ? "Entre na conta em que você solicitou o link e confirme seu e-mail para receber seus pacotes com segurança."
               : signup
                 ? "Crie sua conta grátis e experimente 3 modelos de arte."
@@ -234,7 +269,7 @@ function Auth({ mode }) {
                     ? "Use pelo menos 12 caracteres para proteger sua conta."
                     : "Entre para continuar de onde parou."}
           </p>
-          {success ? (
+          {config.demoMode ? null : success ? (
             <div className="notice success" role="status">
               {success}
               <Link to="/login">Ir para o login →</Link>
@@ -324,12 +359,12 @@ function Auth({ mode }) {
               )}
             </form>
           )}
-          <p className="auth-switch">
+          {!config.demoMode && <p className="auth-switch">
             {signup ? "Já tem uma conta?" : "Ainda não tem conta?"}{" "}
             <Link to={signup ? "/login" : "/cadastro"}>
               {signup ? "Entrar" : "Criar conta grátis"}
             </Link>
-          </p>
+          </p>}
           <div className="trust-line">
             <Check size={14} /> Sem cartão para experimentar
           </div>
