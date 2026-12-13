@@ -87,11 +87,10 @@ try {
   await page.getByRole("button", { name: "Sobremesas", exact: true }).click();
   await page.getByText("15 receitas encontradas").waitFor();
   await page.getByRole("button", { name: "Todas", exact: true }).click();
-  await page.goto(base + "/app/receitas/01");
-  await page.waitForURL("**/app/receitas/01");
   await page
-    .getByRole("heading", { name: "Bruschetta de tomate e manjericão" })
-    .waitFor();
+    .getByRole("link", { name: /Bruschetta de tomate e manjericão/ })
+    .click();
+  await page.waitForURL("**/app/receitas/01");
   await page
     .locator(".recipe-ingredients li")
     .first()
