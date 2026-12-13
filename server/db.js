@@ -11,7 +11,9 @@ import {
 } from "node:crypto";
 import { promisify } from "node:util";
 process.umask(0o077);
-export const dataDir = path.resolve(process.env.DATA_DIR || ".data");
+export const dataDir = path.resolve(
+  process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/vitrine-data" : ".data"),
+);
 mkdirSync(dataDir, { recursive: true, mode: 0o700 });
 export const db = new DatabaseSync(path.join(dataDir, "app.db"));
 db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
