@@ -184,7 +184,7 @@ export default function Landing() {
           <Link className="login-link" to={user ? "/app" : "/login"}>
             {user ? "Meu painel" : "Entrar"}
           </Link>
-          <Button to={user ? "/app" : "/cadastro"} className="small">
+          <Button to={user ? "/app" : "/login"} className="small">
             Explorar receitas <ArrowUpRight size={16} />
           </Button>
         </div>
@@ -241,7 +241,7 @@ export default function Landing() {
               </strong>
             </p>
             <div className="hero-actions">
-              <Button to={user ? "/app/receitas" : "/cadastro"}>
+              <Button to={user ? "/app/receitas" : "/login"}>
                 Quero planejar minha ceia <ArrowUpRight size={19} />
               </Button>
               <a className="text-link" href="#incluso">
@@ -455,7 +455,7 @@ export default function Landing() {
             </div>
             <div className="center">
               <Button
-                to={user ? "/app/receitas" : "/cadastro"}
+                to={user ? "/app/receitas" : "/login"}
                 className="secondary"
               >
                 Conhecer as receitas <ArrowUpRight size={18} />
@@ -553,7 +553,7 @@ export default function Landing() {
                 01. Corte a baguete em 8 fatias e doure no forno a 200 °C por 8
                 minutos.
               </p>
-              <Button to={user ? "/app/receitas/01" : "/cadastro"}>
+              <Button to={user ? "/app/receitas/01" : "/login"}>
                 Ver receita completa <ArrowUpRight size={17} />
               </Button>
             </div>
@@ -573,7 +573,7 @@ export default function Landing() {
                 no mercado e uma mesa feita por você.
               </p>
               <Button
-                to={user ? "/app/receitas" : "/cadastro"}
+                to={user ? "/app/receitas" : "/login"}
                 className="cream-btn"
               >
                 Ver a prévia <ArrowRight size={17} />
@@ -670,7 +670,7 @@ export default function Landing() {
               Termine com uma <em>memória.</em>
             </h2>
             <Button
-              to={user ? "/app/receitas" : "/cadastro"}
+              to={user ? "/app/receitas" : "/login"}
               className="cream-btn"
             >
               Explorar receitas <ArrowUpRight size={19} />
