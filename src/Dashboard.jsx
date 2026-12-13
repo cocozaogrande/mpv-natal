@@ -599,6 +599,11 @@ export default function Dashboard() {
                 recipeId &&
                 (selectedRecipe ? (
                   <>
+                    <PageHeading
+                      label={selectedRecipe.category.toUpperCase()}
+                      title={selectedRecipe.title}
+                      text={`${selectedRecipe.minutes} min · ${selectedRecipe.servings} porções`}
+                    />
                     <Link to="/app/receitas" className="back-link">
                       <ChevronLeft size={17} /> Voltar às receitas
                     </Link>
@@ -608,7 +613,7 @@ export default function Dashboard() {
                           {selectedRecipe.category.toUpperCase()} · RECEITA{" "}
                           {selectedRecipe.id}
                         </p>
-                        <h1>{selectedRecipe.title}</h1>
+                        <h1 aria-hidden="true">{selectedRecipe.title}</h1>
                         <p>
                           Uma receita para preparar no seu ritmo e compartilhar
                           à mesa.
