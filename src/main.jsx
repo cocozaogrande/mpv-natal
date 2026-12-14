@@ -45,7 +45,7 @@ function Legal({ privacy = false }) {
         ) : (
           <>
             <h2>Planos</h2>
-            <p>O Essencial custa R$ 24,90 e o Completo custa R$ 35,90, em pagamento único. As condições finais de compra e entrega são exibidas no checkout da Kiwify antes do pagamento.</p>
+            <p>O Essencial inclui 250 receitas por R$ 14,90. O Completo inclui 500 receitas por R$ 19,99. Ambos são de pagamento único. As condições finais de compra e entrega são exibidas no checkout da Kiwify antes do pagamento.</p>
             <h2>Arrependimento</h2>
             <p>Você pode solicitar o direito de arrependimento em até 7 dias da compra pelo canal de suporte informado no checkout.</p>
           </>

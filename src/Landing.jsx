@@ -25,8 +25,8 @@ export function Pricing() {
   const { config } = useApp();
   const plans = config.plans || [];
   const checkouts = {
-    essencial: import.meta.env.VITE_KIWIFY_ESSENCIAL_URL,
-    completo: import.meta.env.VITE_KIWIFY_COMPLETO_URL,
+    essencial: "https://pay.kiwify.com.br/kb9hnTo",
+    completo: "https://pay.kiwify.com.br/LBEF8P1",
   };
   if (!plans.length) return null;
   return (
@@ -50,7 +50,7 @@ export function Pricing() {
           ) : (
             <button className="btn checkout-button" disabled>Checkout em preparação</button>
           )}
-          <small>12 meses de acesso · sem mensalidade</small>
+          <small>PDF digital · pagamento único</small>
         </article>
       ))}
     </div>
@@ -85,28 +85,20 @@ const showcases = [
 ];
 const faqItems = [
   [
-    "As 500 receitas estão mesmo completas?",
-    "Sim. São 500 receitas com ingredientes e preparo em etapas, distribuídas entre entradas, pratos principais, acompanhamentos, sobremesas e bebidas. Tempo e rendimento aparecem quando informados na receita.",
+    "Quantas receitas vêm em cada plano?",
+    "O Essencial inclui 250 receitas e o Completo inclui 500, com ingredientes e preparo em etapas. Tempo e rendimento aparecem quando informados na receita.",
   ],
   [
     "Preciso ser experiente na cozinha?",
-    "Não. O passo a passo foi escrito para ser direto. Comece por receitas simples, leia tudo antes de preparar e use o assistente para tirar dúvidas quando a IA estiver ativa no seu pacote.",
-  ],
-  [
-    "A IA altera as receitas?",
-    "Ela pode sugerir substituições, porções e organização do preparo. Confira as sugestões, sobretudo em caso de alergia ou restrição alimentar. A receita original permanece disponível.",
-  ],
-  [
-    "A IA já está disponível?",
-    "Sim. A assistente fica disponível junto com as receitas para ajudar com substituições, porções e organização do preparo.",
+    "Não. Leia a receita completa antes de começar e escolha opções que combinam com seu tempo e sua experiência na cozinha.",
   ],
   [
     "É uma assinatura?",
-    "Não. O pagamento é único e o acesso ao sistema dura 12 meses, sem renovação automática.",
+    "Não. O pagamento pelo PDF é único, sem renovação automática.",
   ],
   [
     "Como recebo o acesso?",
-    "Escolha um dos dois planos e finalize o pagamento na Kiwify. As instruções de entrega aparecem no checkout e na confirmação da compra.",
+    "Escolha um dos dois PDFs e finalize o pagamento na Kiwify. As instruções de acesso aparecem na confirmação da compra.",
   ],
   [
     "E se eu mudar de ideia?",
@@ -151,7 +143,7 @@ export default function Landing() {
         style={{ transform: `scaleX(${progress})` }}
       />
       <div className="announcement">
-        500 RECEITAS PARA UM NATAL COM MAIS SABOR <span>✦</span> EDIÇÃO DE NATAL
+        ATÉ 500 RECEITAS PARA UM NATAL COM MAIS SABOR <span>✦</span> EDIÇÃO DE NATAL
       </div>
       <header className="topbar shell">
         <Logo />
@@ -212,9 +204,8 @@ export default function Landing() {
             <p className="hero-lead">
               Do primeiro petisco à sobremesa:{" "}
               <strong>
-                500 receitas de Natal com passo a passo completo, lista de
-                compras e uma IA para ajudar quando a cozinha pedir uma ideia
-                extra.
+                até 500 receitas de Natal em PDF, com ingredientes e preparo
+                em etapas para você escolher a ceia do seu jeito.
               </strong>
             </p>
             <div className="hero-actions">
@@ -227,13 +218,13 @@ export default function Landing() {
             </div>
             <div className="hero-micro">
               <span>
-                <Check size={14} /> 500 receitas para sua ceia
+                <Check size={14} /> Planos com 250 ou 500 receitas
               </span>
               <span>
                 <Check size={14} /> Pagamento pela Kiwify
               </span>
               <span>
-                <Check size={14} /> A partir de R$ 24,90
+                <Check size={14} /> A partir de R$ 14,90
               </span>
             </div>
           </div>
@@ -258,7 +249,7 @@ export default function Landing() {
                 />
               </div>
               <div className="sample-post-bottom">
-                <span>500 IDEIAS. UMA MESA COM A SUA CARA.</span>
+                <span>ATÉ 500 IDEIAS. UMA MESA COM A SUA CARA.</span>
                 <ArrowUpRight size={20} />
               </div>
             </div>
@@ -268,7 +259,7 @@ export default function Landing() {
               </span>
               <div>
                 <strong>Receita escolhida.</strong>
-                <small>Ingredientes na lista.</small>
+                <small>Uma ideia para a sua ceia.</small>
               </div>
             </div>
             <div className="floating-label format">
@@ -281,11 +272,11 @@ export default function Landing() {
                 <span className="whatsapp-icon">
                   <Sparkles size={19} />
                 </span>
-                <strong>Uma ajudinha na cozinha</strong>
+                <strong>Mais ideias para escolher</strong>
               </div>
-              <p>“Posso trocar as nozes? Como organizo o preparo?”</p>
+              <p>“Qual prato combina com a minha ceia?”</p>
               <span>
-                Assistente de IA no Completo <Check size={13} />
+                500 receitas no Completo <Check size={13} />
               </span>
             </div>
             <div className="stage-bottom">
@@ -303,7 +294,7 @@ export default function Landing() {
             {[0, 1].map((i) => (
               <div key={i} aria-hidden={i === 1}>
                 {[
-                  "500 RECEITAS DE VERDADE",
+                  "ATÉ 500 RECEITAS DE VERDADE",
                   "UMA CEIA COM SEU JEITO",
                   "INGREDIENTES ORGANIZADOS",
                   "AJUDA QUANDO PRECISAR",
@@ -331,9 +322,9 @@ export default function Landing() {
           </div>
           <div className="benefit-grid audience-grid">
             {[
-              [ChefHat, "Quem vai receber", "Monte uma ceia completa sem esquecer o que precisa comprar."],
+              [ChefHat, "Quem vai receber", "Encontre receitas para montar uma ceia completa."],
               [Heart, "Quem quer agradar", "Encontre opções clássicas, vegetarianas e doces para todos os gostos."],
-              [Sparkles, "Quem quer ajuda", "Tenha uma IA para adaptar porções, ingredientes e ordem de preparo."],
+              [Sparkles, "Quem quer mais opções", "Escolha entre 250 ou 500 receitas para o seu Natal."],
             ].map(([Icon, title, body]) => (
               <article className="benefit-card reveal" key={title}>
                 <span className="small-icon"><Icon /></span>
@@ -354,28 +345,28 @@ export default function Landing() {
               </h2>
             </div>
             <p>
-              Chega de salvar receitas espalhadas e esquecer o ingrediente na
-              última hora. Escolha, organize e cozinhe no seu ritmo.
+              Reúna suas ideias de ceia em um só PDF e escolha os pratos
+              que combinam com a sua mesa.
             </p>
           </div>
           <div className="benefit-grid">
             {[
               [
                 BookOpen,
-                "500 receitas completas.",
+                "Até 500 receitas completas.",
                 "Ingredientes e preparo em etapas, de entradas a bebidas. Tempo e rendimento aparecem quando informados na receita.",
                 "01",
               ],
               [
                 ShoppingBasket,
-                "Lista de compras num lugar só.",
-                "Adicione receitas e confira o que precisa comprar antes de sair de casa.",
+                "Um PDF para consultar quando quiser.",
+                "Encontre ingredientes e preparo em etapas no mesmo material digital.",
                 "02",
               ],
               [
                 Sparkles,
-                "Ajuda para adaptar.",
-                "Pergunte sobre substituições, porções e organização à IA, quando ativada no Completo.",
+                "Dois tamanhos de cardápio.",
+                "Comece com 250 receitas ou escolha 500 para ter ainda mais opções.",
                 "03",
               ],
             ].map(([Icon, title, body, n]) => (
@@ -410,17 +401,17 @@ export default function Landing() {
                 [
                   "01",
                   "Escolha sua ceia",
-                  "Busque por categoria e salve suas receitas favoritas.",
+                  "Explore as receitas por categoria e escolha suas favoritas.",
                 ],
                 [
                   "02",
                   "Organize as compras",
-                  "Adicione os pratos à lista e marque os ingredientes que já tem.",
+                  "Confira os ingredientes de cada prato antes de ir às compras.",
                 ],
                 [
                   "03",
                   "Cozinhe com confiança",
-                  "Siga cada etapa e, no Completo, tire dúvidas com o assistente de IA.",
+                  "Siga o modo de preparo no seu ritmo e aproveite a ceia.",
                 ],
               ].map(([n, title, body]) => (
                 <article className="reveal" key={n}>
@@ -577,14 +568,13 @@ export default function Landing() {
                 <em>mais tranquilidade na cozinha.</em>
               </h2>
               <p>
-                Pague uma vez e tenha as 500 receitas, a lista de compras e a IA
-                de cozinha no mesmo acesso.
+                Escolha entre 250 ou 500 receitas em PDF para consultar
+                quando quiser.
               </p>
             </div>
             <Pricing />
             <p className="pricing-note">
-              * A assistente ajuda com preparo, substituições e organização. O
-              pagamento é único e há 7 dias para solicitar arrependimento.
+              O pagamento é único e há 7 dias para solicitar arrependimento.
             </p>
           </div>
         </section>
