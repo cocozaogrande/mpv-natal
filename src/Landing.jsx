@@ -2,13 +2,10 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
-  ArrowRight,
   ArrowDown,
   Check,
-  Gift,
   Sparkles,
-  CalendarDays,
-  ShoppingBasket,
+  FileText,
   BookOpen,
   Menu,
   X,
@@ -17,7 +14,6 @@ import {
   Clock3,
   ChefHat,
   Heart,
-  ShieldCheck,
 } from "lucide-react";
 import { Logo, useApp } from "./main";
 
@@ -97,7 +93,7 @@ const faqItems = [
     "Não. O pagamento pelo PDF é único, sem renovação automática.",
   ],
   [
-    "Como recebo o acesso?",
+    "Como recebo o PDF?",
     "Escolha um dos dois PDFs e finalize o pagamento na Kiwify. As instruções de acesso aparecem na confirmação da compra.",
   ],
   [
@@ -264,7 +260,7 @@ export default function Landing() {
             </div>
             <div className="floating-label format">
               <Clock3 size={18} />
-              <span>Tempo e porções</span>
+              <span>Ingredientes e preparo</span>
               <Check size={14} />
             </div>
             <div className="floating-message">
@@ -272,9 +268,9 @@ export default function Landing() {
                 <span className="whatsapp-icon">
                   <Sparkles size={19} />
                 </span>
-                <strong>Mais ideias para escolher</strong>
+                <strong>Receitas em PDF</strong>
               </div>
-              <p>“Qual prato combina com a minha ceia?”</p>
+              <p>Entradas, pratos, doces e bebidas.</p>
               <span>
                 500 receitas no Completo <Check size={13} />
               </span>
@@ -289,7 +285,7 @@ export default function Landing() {
             </div>
           </div>
         </section>
-        <div className="ticker landing-extra">
+        <div className="ticker">
           <div className="ticker-track">
             {[0, 1].map((i) => (
               <div key={i} aria-hidden={i === 1}>
@@ -297,7 +293,7 @@ export default function Landing() {
                   "ATÉ 500 RECEITAS DE VERDADE",
                   "UMA CEIA COM SEU JEITO",
                   "INGREDIENTES ORGANIZADOS",
-                  "AJUDA QUANDO PRECISAR",
+                  "PDF PARA CONSULTAR QUANDO QUISER",
                 ].map((text) => (
                   <React.Fragment key={text}>
                     <span>{text}</span>
@@ -358,7 +354,7 @@ export default function Landing() {
                 "01",
               ],
               [
-                ShoppingBasket,
+                FileText,
                 "Um PDF para consultar quando quiser.",
                 "Encontre ingredientes e preparo em etapas no mesmo material digital.",
                 "02",
@@ -401,7 +397,7 @@ export default function Landing() {
                 [
                   "01",
                   "Escolha sua ceia",
-                  "Explore as receitas por categoria e escolha suas favoritas.",
+                  "No PDF, encontre receitas por categoria e escolha suas favoritas.",
                 ],
                 [
                   "02",
@@ -428,7 +424,7 @@ export default function Landing() {
             </div>
           </div>
         </section>
-        <section className="section shell landing-extra" id="por-dentro">
+        <section className="section shell category-section" id="por-dentro">
           <div className="section-heading reveal">
             <div>
               <p className="eyebrow">
@@ -448,21 +444,19 @@ export default function Landing() {
             {showcases.map(([n, category, title, body]) => (
               <article className="recipe-showcase-card reveal" key={n}>
                 <span className="card-number">{n} / 04</span>
-                <div
+                <img
                   className={`showcase-photo showcase-${n}`}
-                  role="img"
-                  aria-label={`Foto ilustrativa de ${category.toLowerCase()}`}
-                  style={{
-                    backgroundImage: `url(/assets/recipes/category-${
-                      category === "Entradas"
-                        ? "00"
-                        : category === "Principais"
-                          ? "01"
-                          : category === "Acompanhamentos"
-                            ? "02"
-                            : "03"
-                    }.webp)`,
-                  }}
+                  src={`/assets/recipes/category-${
+                    category === "Entradas"
+                      ? "00"
+                      : category === "Pratos principais"
+                        ? "01"
+                        : category === "Acompanhamentos"
+                          ? "02"
+                          : "03"
+                  }.webp`}
+                  alt={`Prato ilustrativo de ${category.toLowerCase()}`}
+                  loading="lazy"
                 />
                 <small>{category.toUpperCase()}</small>
                 <h3>{title}</h3>
@@ -470,90 +464,11 @@ export default function Landing() {
               </article>
             ))}
           </div>
-          <div className="recipe-count-strip">
-            <span>10 entradas</span>
-            <span>10 principais</span>
-            <span>10 acompanhamentos</span>
-            <span>15 sobremesas</span>
-            <span>5 bebidas</span>
-          </div>
-        </section>
-        <section className="section shell sample-recipe-section landing-extra">
-          <div className="section-heading reveal">
-            <div>
-              <p className="eyebrow">VEJA COMO É POR DENTRO</p>
-              <h2>
-                Receita de verdade.
-                <br />
-                <em>Passo a passo de verdade.</em>
-              </h2>
-            </div>
-            <p>
-              Uma das cinco receitas que você pode conhecer gratuitamente. Sem
-              adivinhar quantidade, tempo ou o próximo passo.
-            </p>
-          </div>
-          <div className="sample-recipe-window reveal">
-            <div
-              className="sample-recipe-photo"
-              role="img"
-              aria-label="Bruschettas de tomate com manjericão em uma mesa natalina"
-            >
-              <span>PRÉVIA GRÁTIS · 01 / 500</span>
-            </div>
-            <div className="sample-recipe-content">
-              <span className="recipe-category">
-                ENTRADAS · 20 MIN · 8 PORÇÕES
-              </span>
-              <h3>Bruschetta de tomate e manjericão</h3>
-              <p>Uma entrada fresca para começar a noite em volta da mesa.</p>
-              <div className="sample-recipe-rule" />
-              <strong>Você vai precisar</strong>
-              <p>
-                1 baguete · 4 tomates · alho · azeite · manjericão · sal e
-                pimenta
-              </p>
-              <strong>Como começa</strong>
-              <p>
-                01. Corte a baguete em 8 fatias e doure no forno a 200 °C por 8
-                minutos.
-              </p>
-              <a className="btn" href="#oferta">
-                Ver receita completa <ArrowUpRight size={17} />
-              </a>
-            </div>
-          </div>
-        </section>
-        <section className="context-section landing-extra">
-          <div className="shell context-grid">
-            <div className="reveal">
-              <p className="eyebrow light">SUA COZINHA. SEU RITMO.</p>
-              <h2>
-                Um plano gostoso
-                <br />
-                de colocar <em>em prática.</em>
-              </h2>
-              <p>
-                Receitas para consultar no celular, ingredientes para conferir
-                no mercado e uma mesa feita por você.
-              </p>
-              <a className="btn cream-btn" href="#oferta">
-                Ver a prévia <ArrowRight size={17} />
-              </a>
-            </div>
-            <div className="context-note reveal">
-              <span className="quote-mark">“</span>
-              <h3>
-                “O que combina com o prato principal? Dá para preparar a
-                sobremesa antes?”
-              </h3>
-              <span>PERGUNTE AO ASSISTENTE DO PACOTE COMPLETO</span>
-              <div className="context-rule" />
-              <p>
-                A IA ajuda a planejar e adaptar. Confira alergênicos, rótulos e
-                temperaturas seguras antes de servir.
-              </p>
-            </div>
+          <div className="recipe-count-strip reveal">
+            <span>Entradas</span>
+            <span>Pratos principais</span>
+            <span>Acompanhamentos</span>
+            <span>Doces e bebidas</span>
           </div>
         </section>
         <section className="section pricing-section" id="oferta">
@@ -563,9 +478,9 @@ export default function Landing() {
                 UMA CEIA BEM PLANEJADA COMEÇA COM UMA BOA ESCOLHA
               </p>
               <h2>
-                Um pagamento. Tudo liberado.
+                Um pagamento. Seu PDF.
                 <br />
-                <em>mais tranquilidade na cozinha.</em>
+                <em>mais ideias para celebrar.</em>
               </h2>
               <p>
                 Escolha entre 250 ou 500 receitas em PDF para consultar
@@ -620,7 +535,7 @@ export default function Landing() {
             ))}
           </div>
         </section>
-        <section className="final-cta shell landing-extra">
+        <section className="final-cta shell reveal">
           <div>
             <p className="eyebrow light">
               A MESA FICA MAIS BONITA QUANDO A GENTE SE REÚNE
@@ -631,7 +546,7 @@ export default function Landing() {
               Termine com uma <em>memória.</em>
             </h2>
             <a className="btn cream-btn" href="#oferta">
-              Explorar receitas <ArrowUpRight size={19} />
+              Escolher meu PDF <ArrowUpRight size={19} />
             </a>
           </div>
           <img src="/assets/ribbon.png" alt="" loading="lazy" />
