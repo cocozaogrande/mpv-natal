@@ -1273,7 +1273,10 @@ em {
   background: #fbf8f2;
   display: flex;
   flex-direction: column;
+  transition: opacity 0.75s var(--ease), transform 0.75s var(--ease), box-shadow 0.25s ease;
 }
+.price-card:nth-child(2) { transition-delay: 0.12s; }
+.price-card.visible:hover { transform: translateY(-5px); box-shadow: 0 18px 38px #763a2d18; }
 .price-card.featured {
   border-color: var(--red);
   background: #fffaf2;
@@ -4334,6 +4337,7 @@ form .btn {
     opacity: 1;
     transform: none;
   }
+  .price-card.visible:hover { transform: none; }
   .hero-star {
     transform: none;
   }

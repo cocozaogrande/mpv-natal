@@ -19,16 +19,20 @@ import {
   Heart,
   ShieldCheck,
 } from "lucide-react";
-import { Logo, Button, useApp } from "./main";
+import { Logo, useApp } from "./main";
 
-export function Pricing({ onBuy }) {
+export function Pricing() {
   const { config } = useApp();
   const plans = config.plans || [];
+  const checkouts = {
+    essencial: import.meta.env.VITE_KIWIFY_ESSENCIAL_URL,
+    completo: import.meta.env.VITE_KIWIFY_COMPLETO_URL,
+  };
   if (!plans.length) return null;
   return (
     <div className="pricing-grid">
       {plans.map((plan, index) => (
-        <article className={"price-card " + (index === plans.length - 1 ? "featured" : "")} key={plan.id}>
+        <article className={"price-card reveal " + (index === plans.length - 1 ? "featured" : "")} key={plan.id}>
           {index === plans.length - 1 && <span className="recommended">MAIS COMPLETO</span>}
           <span className="small-icon"><Sparkles /></span>
           <h3>{plan.name}</h3>
@@ -39,14 +43,12 @@ export function Pricing({ onBuy }) {
           <ul>
             {plan.features.map((item) => <li key={item}><Check size={16} />{item}</li>)}
           </ul>
-          {onBuy ? (
-            <Button onClick={() => onBuy(plan.id)}>
-              Escolher {plan.name}<ArrowUpRight size={18} />
-            </Button>
+          {checkouts[plan.id]?.startsWith("https://pay.kiwify.com.br/") ? (
+            <a className="btn checkout-button" href={checkouts[plan.id]} rel="noopener noreferrer">
+              Comprar {plan.name} na Kiwify <ArrowUpRight size={18} />
+            </a>
           ) : (
-            <Button to={"/login?plano=" + plan.id}>
-              Entrar para comprar<ArrowUpRight size={18} />
-            </Button>
+            <button className="btn checkout-button" disabled>Checkout em preparação</button>
           )}
           <small>12 meses de acesso · sem mensalidade</small>
         </article>
@@ -104,7 +106,7 @@ const faqItems = [
   ],
   [
     "Como recebo o acesso?",
-    "Crie sua conta, faça o pagamento único e o acesso completo aparece no seu painel após a confirmação.",
+    "Escolha um dos dois planos e finalize o pagamento na Kiwify. As instruções de entrega aparecem no checkout e na confirmação da compra.",
   ],
   [
     "E se eu mudar de ideia?",
@@ -113,7 +115,7 @@ const faqItems = [
 ];
 
 export default function Landing() {
-  const { user, config } = useApp();
+  const { config } = useApp();
   const [menu, setMenu] = useState(false),
     [faq, setFaq] = useState(0),
     [progress, setProgress] = useState(0);
@@ -161,12 +163,8 @@ export default function Landing() {
           <a href="#duvidas">FAQ</a>
         </nav>
         <div className="nav-actions">
-          <Link className="login-link" to={user ? "/app" : "/login"}>
-            {user ? "Meu painel" : "Entrar"}
-          </Link>
-          <Button to={user ? "/app" : "/login"} className="small">
-            Explorar receitas <ArrowUpRight size={16} />
-          </Button>
+          <a className="login-link" href="#oferta">Ver planos</a>
+          <a className="btn small" href="#oferta">Escolher meu plano <ArrowUpRight size={16} /></a>
         </div>
         <button
           className="menu-toggle"
@@ -190,8 +188,7 @@ export default function Landing() {
               {title}
             </a>
           ))}
-          <Link to="/login">Entrar</Link>
-          <Link to="/cadastro">Criar conta grátis</Link>
+          <a href="#oferta" onClick={() => setMenu(false)}>Escolher meu plano</a>
         </nav>
       )}
       <main id="main">
@@ -221,19 +218,19 @@ export default function Landing() {
               </strong>
             </p>
             <div className="hero-actions">
-              <Button to={user ? "/app/receitas" : "/login"}>
+              <a className="btn" href="#oferta">
                 Quero planejar minha ceia <ArrowUpRight size={19} />
-              </Button>
+              </a>
               <a className="text-link" href="#incluso">
                 Ver o que vem dentro <ArrowDown size={16} />
               </a>
             </div>
             <div className="hero-micro">
               <span>
-                <Check size={14} /> 5 receitas para conhecer
+                <Check size={14} /> 500 receitas para sua ceia
               </span>
               <span>
-                <Check size={14} /> Sem cartão para testar
+                <Check size={14} /> Pagamento pela Kiwify
               </span>
               <span>
                 <Check size={14} /> A partir de R$ 24,90
@@ -434,12 +431,9 @@ export default function Landing() {
               ))}
             </div>
             <div className="center">
-              <Button
-                to={user ? "/app/receitas" : "/login"}
-                className="secondary"
-              >
+              <a className="btn secondary" href="#oferta">
                 Conhecer as receitas <ArrowUpRight size={18} />
-              </Button>
+              </a>
             </div>
           </div>
         </section>
@@ -533,9 +527,9 @@ export default function Landing() {
                 01. Corte a baguete em 8 fatias e doure no forno a 200 °C por 8
                 minutos.
               </p>
-              <Button to={user ? "/app/receitas/01" : "/login"}>
+              <a className="btn" href="#oferta">
                 Ver receita completa <ArrowUpRight size={17} />
-              </Button>
+              </a>
             </div>
           </div>
         </section>
@@ -552,12 +546,9 @@ export default function Landing() {
                 Receitas para consultar no celular, ingredientes para conferir
                 no mercado e uma mesa feita por você.
               </p>
-              <Button
-                to={user ? "/app/receitas" : "/login"}
-                className="cream-btn"
-              >
+              <a className="btn cream-btn" href="#oferta">
                 Ver a prévia <ArrowRight size={17} />
-              </Button>
+              </a>
             </div>
             <div className="context-note reveal">
               <span className="quote-mark">“</span>
@@ -649,12 +640,9 @@ export default function Landing() {
               <br />
               Termine com uma <em>memória.</em>
             </h2>
-            <Button
-              to={user ? "/app/receitas" : "/login"}
-              className="cream-btn"
-            >
+            <a className="btn cream-btn" href="#oferta">
               Explorar receitas <ArrowUpRight size={19} />
-            </Button>
+            </a>
           </div>
           <img src="/assets/ribbon.png" alt="" loading="lazy" />
           <span className="cta-stamp">
