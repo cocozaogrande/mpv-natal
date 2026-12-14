@@ -135,6 +135,19 @@ em {
 .audience-section { padding-bottom: 30px; }
 #incluso { padding-top: 30px; }
 .category-section { padding-block: 72px 55px; }
+
+/* On larger screens each landing section gets its own viewport moment. */
+@media (min-width: 901px) {
+  .hero {
+    min-height: calc(100svh - 132px);
+  }
+  .section {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
 .eyebrow {
   font-size: 10px;
   line-height: 1.6;
