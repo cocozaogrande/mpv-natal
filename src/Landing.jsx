@@ -106,14 +106,20 @@ export default function Landing() {
   const { config } = useApp();
   const [menu, setMenu] = useState(false),
     [faq, setFaq] = useState(0),
-    [progress, setProgress] = useState(0);
+    [progress, setProgress] = useState(0),
+    [showSticky, setShowSticky] = useState(false);
   const root = useRef(null);
   useEffect(() => {
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setProgress(max ? window.scrollY / max : 0);
+      const hero = root.current?.querySelector(".hero");
+      const offer = root.current?.querySelector("#oferta");
+      const offerRect = offer?.getBoundingClientRect();
+      setShowSticky(Boolean(hero && offerRect && hero.getBoundingClientRect().bottom < 0 && (offerRect.top > window.innerHeight || offerRect.bottom < 0)));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     const observer = new IntersectionObserver(
       (entries) =>
         entries.forEach((entry) => {
@@ -133,7 +139,7 @@ export default function Landing() {
     };
   }, []);
   return (
-    <div ref={root}>
+    <div className="landing-page" ref={root}>
       <div
         className="scroll-progress"
         style={{ transform: `scaleX(${progress})` }}
@@ -561,6 +567,10 @@ export default function Landing() {
           </span>
         </section>
       </main>
+      <a className={"sticky-cta" + (showSticky ? " show" : "")} href="#oferta">
+        <span>Seu PDF de receitas de Natal</span>
+        <strong>Ver planos <ArrowUpRight size={17} /></strong>
+      </a>
       <footer className="footer shell">
         <div>
           <Logo />

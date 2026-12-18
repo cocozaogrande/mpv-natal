@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap");
+
 @font-face {
   font-family: "Manrope";
   font-style: normal;
@@ -5425,4 +5427,132 @@ input::placeholder {
     background: #fff;
     border: 1px solid #ddd;
   }
+}
+
+/* Visual da landing; o painel e as demais rotas mantêm seus estilos. */
+.landing-page {
+  --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --shadow: 0 8px 20px #4f302017, 0 22px 40px #4f30200f;
+  font-family: var(--font);
+  background: #fcf8f3;
+}
+.landing-page .shell { width: min(1080px, calc(100% - 48px)); }
+.landing-page .section { padding-block: clamp(68px, 9vw, 112px); }
+.landing-page .eyebrow,
+.landing-page .recommended,
+.landing-page .stage-label {
+  width: fit-content;
+  border-radius: 999px;
+  padding: 8px 13px;
+  background: #f8e7e2;
+  color: var(--red);
+  letter-spacing: .1em;
+  margin-bottom: 20px;
+}
+.landing-page .eyebrow.light { background: #ffffff26; color: #fff3e7; }
+.landing-page h1,
+.landing-page h2,
+.landing-page h3 { font-family: var(--font); font-weight: 800; letter-spacing: -.045em; }
+.landing-page em { font-family: inherit; font-weight: 800; font-style: normal; }
+.landing-page .hero { gap: clamp(24px, 5vw, 70px); }
+.landing-page .hero h1 { font-size: clamp(1.9rem, 8.4vw, 2.7rem); line-height: 1.12; letter-spacing: -.045em; }
+.landing-page .hero h1 em { font-size: 1em; }
+.landing-page .hero-star { font-size: 30px; margin-left: 12px; }
+.landing-page .hero-lead { font-size: clamp(.95rem, 1.7vw, 1.15rem); line-height: 1.65; max-width: 490px; }
+.landing-page .hero-lead strong { font-weight: 600; }
+.landing-page .hero-micro { flex-wrap: wrap; font-size: .78rem; gap: 8px; }
+.landing-page .hero-micro span { background: #fff; border-radius: 999px; padding: 7px 10px; box-shadow: 0 4px 12px #4f30200c; }
+.landing-page .btn { border-radius: 999px; font-weight: 800; transition: transform .15s, background .2s, box-shadow .2s; box-shadow: 0 8px 20px #7d1c2c24; }
+.landing-page .btn:active { transform: scale(.97); }
+.landing-page .btn svg { display: none; }
+.landing-page .btn::after { content: " →"; font-size: 1.2em; line-height: 1; }
+.landing-page .btn.secondary { box-shadow: none; }
+.landing-page .sample-post { border-radius: 22px; width: min(370px, 88%); box-shadow: 0 22px 40px #6a372a32; animation: landing-float 4s ease-in-out infinite; }
+.landing-page .sample-post img { box-shadow: var(--shadow); }
+.landing-page .floating-label { border-radius: 999px; box-shadow: var(--shadow); }
+.landing-page .floating-message { border-radius: 22px; box-shadow: var(--shadow); }
+.landing-page .small-icon { border-radius: 50%; }
+.landing-page .benefit-card,
+.landing-page .recipe-showcase-card,
+.landing-page .price-card { border-radius: 22px; box-shadow: var(--shadow); }
+.landing-page .benefit-card h3,
+.landing-page .recipe-showcase-card h3 { font-size: 1.18rem; }
+.landing-page .benefit-card p,
+.landing-page .recipe-showcase-card p,
+.landing-page .section-heading > p,
+.landing-page .steps p { font-size: .9rem; line-height: 1.7; }
+.landing-page .section-heading h2,
+.landing-page .center-heading h2,
+.landing-page .faq-section h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); }
+.landing-page .showcase-photo { border-radius: 14px; box-shadow: 0 8px 20px #4f302024; }
+.landing-page .recipe-showcase-card { min-height: 350px; }
+.landing-page .pricing-section { background: #f6ede5; }
+.landing-page .pricing-grid { max-width: 850px; gap: 24px; }
+.landing-page .price-card { background: #fffdf9; padding: 36px; }
+.landing-page .price-card.featured { border-color: #bb5765; box-shadow: 0 0 0 6px #9e293b1c, 0 18px 40px #763a2d26; }
+.landing-page .recommended { top: -18px; right: 22px; background: var(--red); color: #fff; box-shadow: 0 6px 15px #7d1c2c30; margin: 0; }
+.landing-page .price { font-weight: 800; }
+.landing-page .price-card > p,
+.landing-page .price-card ul { font-size: .88rem; }
+.landing-page .price-card > .btn { gap: 8px; }
+.landing-page .final-cta { border-radius: 22px; box-shadow: var(--shadow); }
+.landing-page .faq-item { border-color: #e2d5c8; }
+.landing-page .faq-item button { font-size: .9rem; }
+.landing-page .sticky-cta {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 80;
+  width: min(520px, calc(100% - 32px));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px 9px 20px;
+  border-radius: 999px;
+  background: #fffdf9;
+  box-shadow: 0 8px 20px #4f302025, 0 22px 40px #4f302025;
+  transform: translate(-50%, calc(100% + 28px));
+  transition: transform .25s ease;
+  pointer-events: none;
+}
+.landing-page .sticky-cta.show { transform: translate(-50%, 0); pointer-events: auto; }
+.landing-page .sticky-cta span { font-size: .82rem; font-weight: 700; }
+.landing-page .sticky-cta strong { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border-radius: 999px; background: var(--red); color: #fff; padding: 11px 17px; font-size: .82rem; }
+.landing-page .status-dot { animation: landing-pulse 1.6s ease-in-out infinite; }
+@keyframes landing-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 #9e293b44; }
+  50% { transform: scale(1.04); box-shadow: 0 0 0 12px #9e293b00; }
+}
+@keyframes landing-float {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(-3deg) translateY(-8px); }
+}
+@media (max-width: 900px) {
+  .landing-page .hero { grid-template-columns: 1fr; }
+  .landing-page .hero-stage { min-height: 540px; }
+  .landing-page .section { min-height: 0; }
+}
+@media (max-width: 700px) {
+  .landing-page .shell { width: min(100% - 32px, 540px); }
+  .landing-page .hero { padding-top: 34px; padding-bottom: 58px; }
+  .landing-page .hero-actions { align-items: flex-start; flex-wrap: wrap; gap: 18px; }
+  .landing-page .hero-stage { min-height: 475px; }
+  .landing-page .floating-message { right: 0; }
+  .landing-page .benefit-grid,
+  .landing-page .pricing-grid { grid-template-columns: 1fr; }
+  .landing-page .recipe-showcase { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing-page .recipe-showcase-card { min-height: 285px; }
+  .landing-page .final-cta { padding: 38px 28px; }
+  .landing-page .final-cta h2 { font-size: clamp(1.9rem, 8.4vw, 2.7rem); }
+}
+@media (max-width: 370px) {
+  .landing-page .recipe-showcase { grid-template-columns: 1fr; }
+  .landing-page .sticky-cta span { display: none; }
+  .landing-page .sticky-cta { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .sample-post,
+  .landing-page .status-dot { animation: none; }
+  .landing-page .sticky-cta { transition: none; }
 }
